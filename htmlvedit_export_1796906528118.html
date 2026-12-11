@@ -1,0 +1,4741 @@
+> ## AI Agent Context
+> - Full documentation index: https://aistudio.google.com/llms.txt
+> - Gemini Docs MCP server (consistent live info): https://gemini-api-docs-mcp.dev
+> - Coding agent skills & setup guide: https://aistudio.google.com/docs/coding-agents.md
+> - Step-by-step agent setup instructions: https://aistudio.google.com/docs/agent-setup-prompt.md
+
+# Gemini Webhooks API
+
+{% callout type="note" %}
+  You are viewing the beta version of the Webhooks API. Endpoints are under `/v1beta/`. The stable [v1 version](/api-reference/webhooks?api-version=v1) is also available.
+
+{% /callout %}
+
+Webhooks allow the Gemini API to push real-time notifications to your server when asynchronous or Long-Running Operations (LROs) complete. This replaces the need to poll the API for status updates, reducing latency and overhead.
+
+## Methods  {% id="methods" %}
+
+{% table %}
+  * Method
+  * HTTP request
+
+  ---
+
+  * [Creating a webhook](/api-reference/webhooks/create-webhook)
+  *     {% mark class="http-post" %}{% icon name="north_east" /%}`POST`{% /mark %} `/v1beta/webhooks`
+
+    Creates a new Webhook.
+
+
+  ---
+
+  * [Pinging a webhook](/api-reference/webhooks/ping-webhook)
+  *     {% mark class="http-post" %}{% icon name="north_east" /%}`POST`{% /mark %} `/v1beta/webhooks/{id}:ping`
+
+    Sends a ping event to a Webhook.
+
+
+  ---
+
+  * [Rotating a webhook signing secret](/api-reference/webhooks/rotate-signing-secret)
+  *     {% mark class="http-post" %}{% icon name="north_east" /%}`POST`{% /mark %} `/v1beta/webhooks/{id}:rotateSigningSecret`
+
+    Generates a new signing secret for a Webhook.
+
+
+  ---
+
+  * [Listing webhooks](/api-reference/webhooks/list-webhooks)
+  *     {% mark class="http-get" %}{% icon name="south_west" /%}`GET`{% /mark %} `/v1beta/webhooks`
+
+    Lists all Webhooks.
+
+
+  ---
+
+  * [Getting a webhook](/api-reference/webhooks/get-webhook)
+  *     {% mark class="http-get" %}{% icon name="south_west" /%}`GET`{% /mark %} `/v1beta/webhooks/{id}`
+
+    Gets a specific Webhook.
+
+
+  ---
+
+  * [Updating a webhook](/api-reference/webhooks/update-webhook)
+  *     {% mark class="http-patch" %}{% icon name="north_east" /%}`PATCH`{% /mark %} `/v1beta/webhooks/{id}`
+
+    Updates an existing Webhook.
+
+
+  ---
+
+  * [Deleting a webhook](/api-reference/webhooks/delete-webhook)
+  *     {% mark class="http-delete" %}{% icon name="close" /%}`DELETE`{% /mark %} `/v1beta/webhooks/{id}`
+
+    Deletes a Webhook.
+
+{% /table %}
+
+## Resources  {% id="resources" %}
+
+### Webhook  {% id="Resource:Webhook" %}
+
+A Webhook resource.
+
+**Properties:**
+
+{% section class="api-ref-property-list" %}
+  **uri**: {% mark %}required{% /mark %} `string`
+
+  The URI to which webhook events will be sent.
+
+  {% hr /%}
+
+  **subscribed_events**: {% mark %}required{% /mark %} `string array`
+
+  The events that the webhook is subscribed to. Available events:
+
+  - batch.succeeded
+  - batch.expired
+  - batch.failed
+  - interaction.requires_action
+  - interaction.completed
+  - interaction.failed
+  - video.generated
+
+  {% hr /%}
+
+  **name**: `string`
+
+  Optional. The user-provided name of the webhook.
+
+  {% hr /%}
+
+  **create_time**: `string`
+
+  Output only. The timestamp when the webhook was created.
+
+  {% hr /%}
+
+  **update_time**: `string`
+
+  Output only. The timestamp when the webhook was last updated.
+
+  {% hr /%}
+
+  {% details %}
+  {% summary %}
+  **signing_secrets**: `SigningSecret array`
+
+  Output only. The signing secrets associated with this webhook.
+
+  {% /summary %}
+
+  **truncated_secret**: `string`
+
+  Output only. The truncated version of the signing secret.
+
+  **expire_time**: `string`
+
+  Output only. The expiration date of the signing secret.
+
+  {% /details %}
+
+  {% hr /%}
+
+  {% details %}
+  {% summary %}
+  **state**: `string enum`
+
+  Output only. The state of the webhook.
+
+  {% /summary %}
+
+  Possible values:
+
+  - `enabled`: The webhook is enabled.
+  - `disabled`: The webhook is disabled by the user.
+  - `disabled_due_to_failed_deliveries`: The webhook is disabled due to failed deliveries.
+
+  {% /details %}
+
+  {% hr /%}
+
+  **new_signing_secret**: `string`
+
+  Output only. The new signing secret for the webhook. Only populated on create.
+
+  {% hr /%}
+
+  **id**: `string`
+
+  Output only. The ID of the webhook.
+
+{% /section %}
+> ## AI Agent Context
+> - Full documentation index: https://aistudio.google.com/llms.txt
+> - Gemini Docs MCP server (consistent live info): https://gemini-api-docs-mcp.dev
+> - Coding agent skills & setup guide: https://aistudio.google.com/docs/coding-agents.md
+> - Step-by-step agent setup instructions: https://aistudio.google.com/docs/agent-setup-prompt.md
+
+# Gemini Webhooks API
+
+{% callout type="note" %}
+  You are viewing the beta version of the Webhooks API. Endpoints are under `/v1beta/`. The stable [v1 version](/api-reference/webhooks?api-version=v1) is also available.
+
+{% /callout %}
+
+Webhooks allow the Gemini API to push real-time notifications to your server when asynchronous or Long-Running Operations (LROs) complete. This replaces the need to poll the API for status updates, reducing latency and overhead.
+
+## Methods  {% id="methods" %}
+
+{% table %}
+  * Method
+  * HTTP request
+
+  ---
+
+  * [Creating a webhook](/api-reference/webhooks/create-webhook)
+  *     {% mark class="http-post" %}{% icon name="north_east" /%}`POST`{% /mark %} `/v1beta/webhooks`
+
+    Creates a new Webhook.
+
+
+  ---
+
+  * [Pinging a webhook](/api-reference/webhooks/ping-webhook)
+  *     {% mark class="http-post" %}{% icon name="north_east" /%}`POST`{% /mark %} `/v1beta/webhooks/{id}:ping`
+
+    Sends a ping event to a Webhook.
+
+
+  ---
+
+  * [Rotating a webhook signing secret](/api-reference/webhooks/rotate-signing-secret)
+  *     {% mark class="http-post" %}{% icon name="north_east" /%}`POST`{% /mark %} `/v1beta/webhooks/{id}:rotateSigningSecret`
+
+    Generates a new signing secret for a Webhook.
+
+
+  ---
+
+  * [Listing webhooks](/api-reference/webhooks/list-webhooks)
+  *     {% mark class="http-get" %}{% icon name="south_west" /%}`GET`{% /mark %} `/v1beta/webhooks`
+
+    Lists all Webhooks.
+
+
+  ---
+
+  * [Getting a webhook](/api-reference/webhooks/get-webhook)
+  *     {% mark class="http-get" %}{% icon name="south_west" /%}`GET`{% /mark %} `/v1beta/webhooks/{id}`
+
+    Gets a specific Webhook.
+
+
+  ---
+
+  * [Updating a webhook](/api-reference/webhooks/update-webhook)
+  *     {% mark class="http-patch" %}{% icon name="north_east" /%}`PATCH`{% /mark %} `/v1beta/webhooks/{id}`
+
+    Updates an existing Webhook.
+
+
+  ---
+
+  * [Deleting a webhook](/api-reference/webhooks/delete-webhook)
+  *     {% mark class="http-delete" %}{% icon name="close" /%}`DELETE`{% /mark %} `/v1beta/webhooks/{id}`
+
+    Deletes a Webhook.
+
+{% /table %}
+
+## Resources  {% id="resources" %}
+
+### Webhook  {% id="Resource:Webhook" %}
+
+A Webhook resource.
+
+**Properties:**
+
+{% section class="api-ref-property-list" %}
+  **uri**: {% mark %}required{% /mark %} `string`
+
+  The URI to which webhook events will be sent.
+
+  {% hr /%}
+
+  **subscribed_events**: {% mark %}required{% /mark %} `string array`
+
+  The events that the webhook is subscribed to. Available events:
+
+  - batch.succeeded
+  - batch.expired
+  - batch.failed
+  - interaction.requires_action
+  - interaction.completed
+  - interaction.failed
+  - video.generated
+
+  {% hr /%}
+
+  **name**: `string`
+
+  Optional. The user-provided name of the webhook.
+
+  {% hr /%}
+
+  **create_time**: `string`
+
+  Output only. The timestamp when the webhook was created.
+
+  {% hr /%}
+
+  **update_time**: `string`
+
+  Output only. The timestamp when the webhook was last updated.
+
+  {% hr /%}
+
+  {% details %}
+  {% summary %}
+  **signing_secrets**: `SigningSecret array`
+
+  Output only. The signing secrets associated with this webhook.
+
+  {% /summary %}
+
+  **truncated_secret**: `string`
+
+  Output only. The truncated version of the signing secret.
+
+  **expire_time**: `string`
+
+  Output only. The expiration date of the signing secret.
+
+  {% /details %}
+
+  {% hr /%}
+
+  {% details %}
+  {% summary %}
+  **state**: `string enum`
+
+  Output only. The state of the webhook.
+
+  {% /summary %}
+
+  Possible values:
+
+  - `enabled`: The webhook is enabled.
+  - `disabled`: The webhook is disabled by the user.
+  - `disabled_due_to_failed_deliveries`: The webhook is disabled due to failed deliveries.
+
+  {% /details %}
+
+  {% hr /%}
+
+  **new_signing_secret**: `string`
+
+  Output only. The new signing secret for the webhook. Only populated on create.
+
+  {% hr /%}
+
+  **id**: `string`
+
+  Output only. The ID of the webhook.
+
+{% /section %}
+
+
+> ## AI Agent Context
+> - Full documentation index: https://aistudio.google.com/llms.txt
+> - Gemini Docs MCP server (consistent live info): https://gemini-api-docs-mcp.dev
+> - Coding agent skills & setup guide: https://aistudio.google.com/docs/coding-agents.md
+> - Step-by-step agent setup instructions: https://aistudio.google.com/docs/agent-setup-prompt.md
+
+# Creating a webhook
+
+{% callout type="note" %}
+  You are viewing the beta version of the Webhooks API. Endpoints are under `/v1beta/`. The stable [v1 version](/api-reference/webhooks/create-webhook?api-version=v1) is also available.
+
+{% /callout %}
+
+{% mark class="http-post" %}{% icon name="north_east" /%}`POST`{% /mark %} `https://generativelanguage.googleapis.com/v1beta/webhooks`
+
+Creates a new Webhook.
+
+{% two-column-layout %}
+  {% left-column %}
+## Parameters  {% class="hide-from-toc" id="parameters" %}
+
+  {% section class="api-ref-property-list" %}
+  **webhook_id**: `string`
+
+  The webhook_id to use for the webhook. If not specified, the server will generate a unique ID.
+
+  {% /section %}
+
+## Request Body  {% class="hide-from-toc" id="request-body" %}
+
+  {% section class="api-ref-property-list" %}
+  **webhook**: {% mark %}required{% /mark %} [`Webhook`](/api-reference/webhooks/create-webhook#Resource:Webhook)
+
+  The webhook to create.
+
+  {% /section %}
+
+  {% /left-column %}
+
+  {% right-column class="sticky" %}
+  **Example request** {% class="example-heading" %}
+
+  {% tabs %}
+  {% tab label="REST" %}
+  ```sh
+  curl -X POST "https://generativelanguage.googleapis.com/v1beta/webhooks" \
+    -H "x-goog-api-key: $GEMINI_API_KEY" \
+    -H "Content-Type: application/json" \
+    -d '{
+    "webhook": {
+      "uri": "string",
+      "subscribed_events": [
+        "string"
+      ]
+    }
+  }'
+  ```
+
+  {% /tab %}
+
+  {% /tabs %}
+
+  {% /right-column %}
+
+{% /two-column-layout %}
+
+{% two-column-layout %}
+  {% left-column %}
+## Response  {% class="hide-from-toc" id="response" %}
+
+  {% section class="api-ref-property-list" %}
+  **uri**: {% mark %}required{% /mark %} `string`
+
+  The URI to which webhook events will be sent.
+
+  {% hr /%}
+
+  **subscribed_events**: {% mark %}required{% /mark %} `string array`
+
+  The events that the webhook is subscribed to. Available events:
+
+  - batch.succeeded
+  - batch.expired
+  - batch.failed
+  - interaction.requires_action
+  - interaction.completed
+  - interaction.failed
+  - video.generated
+
+  {% hr /%}
+
+  **name**: `string`
+
+  Optional. The user-provided name of the webhook.
+
+  {% hr /%}
+
+  **create_time**: `string`
+
+  Output only. The timestamp when the webhook was created.
+
+  {% hr /%}
+
+  **update_time**: `string`
+
+  Output only. The timestamp when the webhook was last updated.
+
+  {% hr /%}
+
+  {% details %}
+  {% summary %}
+  **signing_secrets**: `SigningSecret array`
+
+  Output only. The signing secrets associated with this webhook.
+
+  {% /summary %}
+
+  **truncated_secret**: `string`
+
+  Output only. The truncated version of the signing secret.
+
+  **expire_time**: `string`
+
+  Output only. The expiration date of the signing secret.
+
+  {% /details %}
+
+  {% hr /%}
+
+  {% details %}
+  {% summary %}
+  **state**: `string enum`
+
+  Output only. The state of the webhook.
+
+  {% /summary %}
+
+  Possible values:
+
+  - `enabled`: The webhook is enabled.
+  - `disabled`: The webhook is disabled by the user.
+  - `disabled_due_to_failed_deliveries`: The webhook is disabled due to failed deliveries.
+
+  {% /details %}
+
+  {% hr /%}
+
+  **new_signing_secret**: `string`
+
+  Output only. The new signing secret for the webhook. Only populated on create.
+
+  {% hr /%}
+
+  **id**: `string`
+
+  Output only. The ID of the webhook.
+
+  {% /section %}
+
+  {% /left-column %}
+
+  {% right-column class="sticky" %}
+  **Example response** {% class="example-heading" %}
+
+  ```json
+  {
+    "uri": "string",
+    "subscribed_events": [
+      "string"
+    ],
+    "name": "string",
+    "create_time": "string",
+    "update_time": "string",
+    "signing_secrets": [
+      {
+        "truncated_secret": "string",
+        "expire_time": "string"
+      }
+    ],
+    "state": "enabled",
+    "new_signing_secret": "string",
+    "id": "string"
+  }
+  ```
+
+  {% /right-column %}
+
+{% /two-column-layout %}
+
+## Resources  {% class="hide-from-toc" id="resources" %}
+
+### Webhook  {% class="hide-from-toc" id="Resource:Webhook" %}
+
+A Webhook resource.
+
+**Properties:**
+
+{% section class="api-ref-property-list" %}
+  **uri**: {% mark %}required{% /mark %} `string`
+
+  The URI to which webhook events will be sent.
+
+  {% hr /%}
+
+  **subscribed_events**: {% mark %}required{% /mark %} `string array`
+
+  The events that the webhook is subscribed to. Available events:
+
+  - batch.succeeded
+  - batch.expired
+  - batch.failed
+  - interaction.requires_action
+  - interaction.completed
+  - interaction.failed
+  - video.generated
+
+  {% hr /%}
+
+  **name**: `string`
+
+  Optional. The user-provided name of the webhook.
+
+  {% hr /%}
+
+  **create_time**: `string`
+
+  Output only. The timestamp when the webhook was created.
+
+  {% hr /%}
+
+  **update_time**: `string`
+
+  Output only. The timestamp when the webhook was last updated.
+
+  {% hr /%}
+
+  {% details %}
+  {% summary %}
+  **signing_secrets**: `SigningSecret array`
+
+  Output only. The signing secrets associated with this webhook.
+
+  {% /summary %}
+
+  **truncated_secret**: `string`
+
+  Output only. The truncated version of the signing secret.
+
+  **expire_time**: `string`
+
+  Output only. The expiration date of the signing secret.
+
+  {% /details %}
+
+  {% hr /%}
+
+  {% details %}
+  {% summary %}
+  **state**: `string enum`
+
+  Output only. The state of the webhook.
+
+  {% /summary %}
+
+  Possible values:
+
+  - `enabled`: The webhook is enabled.
+  - `disabled`: The webhook is disabled by the user.
+  - `disabled_due_to_failed_deliveries`: The webhook is disabled due to failed deliveries.
+
+  {% /details %}
+
+  {% hr /%}
+
+  **new_signing_secret**: `string`
+
+  Output only. The new signing secret for the webhook. Only populated on create.
+
+  {% hr /%}
+
+  **id**: `string`
+
+  Output only. The ID of the webhook.
+
+{% /section %}
+
+> ## AI Agent Context
+> - Full documentation index: https://aistudio.google.com/llms.txt
+> - Gemini Docs MCP server (consistent live info): https://gemini-api-docs-mcp.dev
+> - Coding agent skills & setup guide: https://aistudio.google.com/docs/coding-agents.md
+> - Step-by-step agent setup instructions: https://aistudio.google.com/docs/agent-setup-prompt.md
+
+# Pinging a webhook
+
+{% callout type="note" %}
+  You are viewing the beta version of the Webhooks API. Endpoints are under `/v1beta/`. The stable [v1 version](/api-reference/webhooks/ping-webhook?api-version=v1) is also available.
+
+{% /callout %}
+
+{% mark class="http-post" %}{% icon name="north_east" /%}`POST`{% /mark %} `https://generativelanguage.googleapis.com/v1beta/webhooks/{id}:ping`
+
+Sends a ping event to a Webhook.
+
+{% two-column-layout %}
+  {% left-column %}
+## Parameters  {% class="hide-from-toc" id="parameters" %}
+
+  {% section class="api-ref-property-list" %}
+  **id**: {% mark %}required{% /mark %} `string`
+
+  The ID of the webhook to ping.
+
+  {% /section %}
+
+  {% /left-column %}
+
+  {% right-column class="sticky" %}
+  **Example request** {% class="example-heading" %}
+
+  {% tabs %}
+  {% tab label="REST" %}
+  ```sh
+  curl -X POST "https://generativelanguage.googleapis.com/v1beta/webhooks/$WEBHOOK_ID:ping" \
+    -H "x-goog-api-key: $GEMINI_API_KEY"
+  ```
+
+  {% /tab %}
+
+  {% /tabs %}
+
+  {% /right-column %}
+
+{% /two-column-layout %}
+
+## Response  {% class="hide-from-toc" id="response" %}
+
+{% section class="api-ref-property-list" /%}
+
+> ## AI Agent Context
+> - Full documentation index: https://aistudio.google.com/llms.txt
+> - Gemini Docs MCP server (consistent live info): https://gemini-api-docs-mcp.dev
+> - Coding agent skills & setup guide: https://aistudio.google.com/docs/coding-agents.md
+> - Step-by-step agent setup instructions: https://aistudio.google.com/docs/agent-setup-prompt.md
+
+# Pinging a webhook
+
+{% callout type="note" %}
+  You are viewing the beta version of the Webhooks API. Endpoints are under `/v1beta/`. The stable [v1 version](/api-reference/webhooks/ping-webhook?api-version=v1) is also available.
+
+{% /callout %}
+
+{% mark class="http-post" %}{% icon name="north_east" /%}`POST`{% /mark %} `https://generativelanguage.googleapis.com/v1beta/webhooks/{id}:ping`
+
+Sends a ping event to a Webhook.
+
+{% two-column-layout %}
+  {% left-column %}
+## Parameters  {% class="hide-from-toc" id="parameters" %}
+
+  {% section class="api-ref-property-list" %}
+  **id**: {% mark %}required{% /mark %} `string`
+
+  The ID of the webhook to ping.
+
+  {% /section %}
+
+  {% /left-column %}
+
+  {% right-column class="sticky" %}
+  **Example request** {% class="example-heading" %}
+
+  {% tabs %}
+  {% tab label="REST" %}
+  ```sh
+  curl -X POST "https://generativelanguage.googleapis.com/v1beta/webhooks/$WEBHOOK_ID:ping" \
+    -H "x-goog-api-key: $GEMINI_API_KEY"
+  ```
+
+  {% /tab %}
+
+  {% /tabs %}
+
+  {% /right-column %}
+
+{% /two-column-layout %}
+
+## Response  {% class="hide-from-toc" id="response" %}
+
+{% section class="api-ref-property-list" /%}
+
+> ## AI Agent Context
+> - Full documentation index: https://aistudio.google.com/llms.txt
+> - Gemini Docs MCP server (consistent live info): https://gemini-api-docs-mcp.dev
+> - Coding agent skills & setup guide: https://aistudio.google.com/docs/coding-agents.md
+> - Step-by-step agent setup instructions: https://aistudio.google.com/docs/agent-setup-prompt.md
+
+# Rotating a webhook signing secret
+
+{% callout type="note" %}
+  You are viewing the beta version of the Webhooks API. Endpoints are under `/v1beta/`. The stable [v1 version](/api-reference/webhooks/rotate-signing-secret?api-version=v1) is also available.
+
+{% /callout %}
+
+{% mark class="http-post" %}{% icon name="north_east" /%}`POST`{% /mark %} `https://generativelanguage.googleapis.com/v1beta/webhooks/{id}:rotateSigningSecret`
+
+Generates a new signing secret for a Webhook.
+
+{% two-column-layout %}
+  {% left-column %}
+## Parameters  {% class="hide-from-toc" id="parameters" %}
+
+  {% section class="api-ref-property-list" %}
+  **id**: {% mark %}required{% /mark %} `string`
+
+  The ID of the webhook for which to generate a signing secret.
+
+  {% /section %}
+
+  {% /left-column %}
+
+  {% right-column class="sticky" %}
+  **Example request** {% class="example-heading" %}
+
+  {% tabs %}
+  {% tab label="REST" %}
+  ```sh
+  curl -X POST "https://generativelanguage.googleapis.com/v1beta/webhooks/$WEBHOOK_ID:rotateSigningSecret" \
+    -H "x-goog-api-key: $GEMINI_API_KEY"
+  ```
+
+  {% /tab %}
+
+  {% /tabs %}
+
+  {% /right-column %}
+
+{% /two-column-layout %}
+
+{% two-column-layout %}
+  {% left-column %}
+## Response  {% class="hide-from-toc" id="response" %}
+
+  {% section class="api-ref-property-list" %}
+  **secret**: `string`
+
+  Output only. The newly generated signing secret.
+
+  {% /section %}
+
+  {% /left-column %}
+
+  {% right-column class="sticky" %}
+  **Example response** {% class="example-heading" %}
+
+  ```json
+  {
+    "secret": "string"
+  }
+  ```
+
+  {% /right-column %}
+
+{% /two-column-layout %}
+
+> ## AI Agent Context
+> - Full documentation index: https://aistudio.google.com/llms.txt
+> - Gemini Docs MCP server (consistent live info): https://gemini-api-docs-mcp.dev
+> - Coding agent skills & setup guide: https://aistudio.google.com/docs/coding-agents.md
+> - Step-by-step agent setup instructions: https://aistudio.google.com/docs/agent-setup-prompt.md
+
+# Listing webhooks
+
+{% callout type="note" %}
+  You are viewing the beta version of the Webhooks API. Endpoints are under `/v1beta/`. The stable [v1 version](/api-reference/webhooks/list-webhooks?api-version=v1) is also available.
+
+{% /callout %}
+
+{% mark class="http-get" %}{% icon name="south_west" /%}`GET`{% /mark %} `https://generativelanguage.googleapis.com/v1beta/webhooks`
+
+Lists all Webhooks.
+
+{% two-column-layout %}
+  {% left-column %}
+## Parameters  {% class="hide-from-toc" id="parameters" %}
+
+  {% section class="api-ref-property-list" %}
+  **page_size**: `integer`
+
+  Optional. The maximum number of webhooks to return. The service may return fewer than this value. If unspecified, at most 50 webhooks will be returned. The maximum value is 1000.
+
+  {% hr /%}
+
+  **page_token**: `string`
+
+  Optional. A page token, received from a previous call to list webhooks. Provide this to retrieve the subsequent page.
+
+  {% /section %}
+
+  {% /left-column %}
+
+  {% right-column class="sticky" %}
+  **Example request** {% class="example-heading" %}
+
+  {% tabs %}
+  {% tab label="REST" %}
+  ```sh
+  curl -X GET "https://generativelanguage.googleapis.com/v1beta/webhooks" \
+    -H "x-goog-api-key: $GEMINI_API_KEY"
+  ```
+
+  {% /tab %}
+
+  {% /tabs %}
+
+  {% /right-column %}
+
+{% /two-column-layout %}
+
+{% two-column-layout %}
+  {% left-column %}
+## Response  {% class="hide-from-toc" id="response" %}
+
+  {% section class="api-ref-property-list" %}
+  **webhooks**: [`Webhook`](/api-reference/webhooks/list-webhooks#Resource:Webhook) `array`
+
+  The webhooks.
+
+  {% hr /%}
+
+  **next_page_token**: `string`
+
+  A token, which can be sent as `page_token` to retrieve the next page. If this field is omitted, there are no subsequent pages.
+
+  {% /section %}
+
+  {% /left-column %}
+
+  {% right-column class="sticky" %}
+  **Example response** {% class="example-heading" %}
+
+  ```json
+  {
+    "webhooks": [
+      {
+        "uri": "string",
+        "subscribed_events": [
+          "string"
+        ],
+        "name": "string",
+        "create_time": "string",
+        "update_time": "string",
+        "signing_secrets": [
+          {
+            "truncated_secret": "string",
+            "expire_time": "string"
+          }
+        ],
+        "state": "enabled",
+        "new_signing_secret": "string",
+        "id": "string"
+      }
+    ],
+    "next_page_token": "string"
+  }
+  ```
+
+  {% /right-column %}
+
+{% /two-column-layout %}
+
+## Resources  {% class="hide-from-toc" id="resources" %}
+
+### Webhook  {% class="hide-from-toc" id="Resource:Webhook" %}
+
+A Webhook resource.
+
+**Properties:**
+
+{% section class="api-ref-property-list" %}
+  **uri**: {% mark %}required{% /mark %} `string`
+
+  The URI to which webhook events will be sent.
+
+  {% hr /%}
+
+  **subscribed_events**: {% mark %}required{% /mark %} `string array`
+
+  The events that the webhook is subscribed to. Available events:
+
+  - batch.succeeded
+  - batch.expired
+  - batch.failed
+  - interaction.requires_action
+  - interaction.completed
+  - interaction.failed
+  - video.generated
+
+  {% hr /%}
+
+  **name**: `string`
+
+  Optional. The user-provided name of the webhook.
+
+  {% hr /%}
+
+  **create_time**: `string`
+
+  Output only. The timestamp when the webhook was created.
+
+  {% hr /%}
+
+  **update_time**: `string`
+
+  Output only. The timestamp when the webhook was last updated.
+
+  {% hr /%}
+
+  {% details %}
+  {% summary %}
+  **signing_secrets**: `SigningSecret array`
+
+  Output only. The signing secrets associated with this webhook.
+
+  {% /summary %}
+
+  **truncated_secret**: `string`
+
+  Output only. The truncated version of the signing secret.
+
+  **expire_time**: `string`
+
+  Output only. The expiration date of the signing secret.
+
+  {% /details %}
+
+  {% hr /%}
+
+  {% details %}
+  {% summary %}
+  **state**: `string enum`
+
+  Output only. The state of the webhook.
+
+  {% /summary %}
+
+  Possible values:
+
+  - `enabled`: The webhook is enabled.
+  - `disabled`: The webhook is disabled by the user.
+  - `disabled_due_to_failed_deliveries`: The webhook is disabled due to failed deliveries.
+
+  {% /details %}
+
+  {% hr /%}
+
+  **new_signing_secret**: `string`
+
+  Output only. The new signing secret for the webhook. Only populated on create.
+
+  {% hr /%}
+
+  **id**: `string`
+
+  Output only. The ID of the webhook.
+
+{% /section %}
+
+> ## AI Agent Context
+> - Full documentation index: https://aistudio.google.com/llms.txt
+> - Gemini Docs MCP server (consistent live info): https://gemini-api-docs-mcp.dev
+> - Coding agent skills & setup guide: https://aistudio.google.com/docs/coding-agents.md
+> - Step-by-step agent setup instructions: https://aistudio.google.com/docs/agent-setup-prompt.md
+
+# Getting a webhook
+
+{% callout type="note" %}
+  You are viewing the beta version of the Webhooks API. Endpoints are under `/v1beta/`. The stable [v1 version](/api-reference/webhooks/get-webhook?api-version=v1) is also available.
+
+{% /callout %}
+
+{% mark class="http-get" %}{% icon name="south_west" /%}`GET`{% /mark %} `https://generativelanguage.googleapis.com/v1beta/webhooks/{id}`
+
+Gets a specific Webhook.
+
+{% two-column-layout %}
+  {% left-column %}
+## Parameters  {% class="hide-from-toc" id="parameters" %}
+
+  {% section class="api-ref-property-list" %}
+  **id**: {% mark %}required{% /mark %} `string`
+
+  The ID of the webhook to retrieve.
+
+  {% /section %}
+
+  {% /left-column %}
+
+  {% right-column class="sticky" %}
+  **Example request** {% class="example-heading" %}
+
+  {% tabs %}
+  {% tab label="REST" %}
+  ```sh
+  curl -X GET "https://generativelanguage.googleapis.com/v1beta/webhooks/$WEBHOOK_ID" \
+    -H "x-goog-api-key: $GEMINI_API_KEY"
+  ```
+
+  {% /tab %}
+
+  {% /tabs %}
+
+  {% /right-column %}
+
+{% /two-column-layout %}
+
+{% two-column-layout %}
+  {% left-column %}
+## Response  {% class="hide-from-toc" id="response" %}
+
+  {% section class="api-ref-property-list" %}
+  **uri**: {% mark %}required{% /mark %} `string`
+
+  The URI to which webhook events will be sent.
+
+  {% hr /%}
+
+  **subscribed_events**: {% mark %}required{% /mark %} `string array`
+
+  The events that the webhook is subscribed to. Available events:
+
+  - batch.succeeded
+  - batch.expired
+  - batch.failed
+  - interaction.requires_action
+  - interaction.completed
+  - interaction.failed
+  - video.generated
+
+  {% hr /%}
+
+  **name**: `string`
+
+  Optional. The user-provided name of the webhook.
+
+  {% hr /%}
+
+  **create_time**: `string`
+
+  Output only. The timestamp when the webhook was created.
+
+  {% hr /%}
+
+  **update_time**: `string`
+
+  Output only. The timestamp when the webhook was last updated.
+
+  {% hr /%}
+
+  {% details %}
+  {% summary %}
+  **signing_secrets**: `SigningSecret array`
+
+  Output only. The signing secrets associated with this webhook.
+
+  {% /summary %}
+
+  **truncated_secret**: `string`
+
+  Output only. The truncated version of the signing secret.
+
+  **expire_time**: `string`
+
+  Output only. The expiration date of the signing secret.
+
+  {% /details %}
+
+  {% hr /%}
+
+  {% details %}
+  {% summary %}
+  **state**: `string enum`
+
+  Output only. The state of the webhook.
+
+  {% /summary %}
+
+  Possible values:
+
+  - `enabled`: The webhook is enabled.
+  - `disabled`: The webhook is disabled by the user.
+  - `disabled_due_to_failed_deliveries`: The webhook is disabled due to failed deliveries.
+
+  {% /details %}
+
+  {% hr /%}
+
+  **new_signing_secret**: `string`
+
+  Output only. The new signing secret for the webhook. Only populated on create.
+
+  {% hr /%}
+
+  **id**: `string`
+
+  Output only. The ID of the webhook.
+
+  {% /section %}
+
+  {% /left-column %}
+
+  {% right-column class="sticky" %}
+  **Example response** {% class="example-heading" %}
+
+  ```json
+  {
+    "uri": "string",
+    "subscribed_events": [
+      "string"
+    ],
+    "name": "string",
+    "create_time": "string",
+    "update_time": "string",
+    "signing_secrets": [
+      {
+        "truncated_secret": "string",
+        "expire_time": "string"
+      }
+    ],
+    "state": "enabled",
+    "new_signing_secret": "string",
+    "id": "string"
+  }
+  ```
+
+  {% /right-column %}
+
+{% /two-column-layout %}
+
+> ## AI Agent Context
+> - Full documentation index: https://aistudio.google.com/llms.txt
+> - Gemini Docs MCP server (consistent live info): https://gemini-api-docs-mcp.dev
+> - Coding agent skills & setup guide: https://aistudio.google.com/docs/coding-agents.md
+> - Step-by-step agent setup instructions: https://aistudio.google.com/docs/agent-setup-prompt.md
+
+# Updating a webhook
+
+{% callout type="note" %}
+  You are viewing the beta version of the Webhooks API. Endpoints are under `/v1beta/`. The stable [v1 version](/api-reference/webhooks/update-webhook?api-version=v1) is also available.
+
+{% /callout %}
+
+{% mark class="http-patch" %}{% icon name="north_east" /%}`PATCH`{% /mark %} `https://generativelanguage.googleapis.com/v1beta/webhooks/{id}`
+
+Updates an existing Webhook.
+
+{% two-column-layout %}
+  {% left-column %}
+## Parameters  {% class="hide-from-toc" id="parameters" %}
+
+  {% section class="api-ref-property-list" %}
+  **id**: {% mark %}required{% /mark %} `string`
+
+  The ID of the webhook to update.
+
+  {% /section %}
+
+## Request Body  {% class="hide-from-toc" id="request-body" %}
+
+  {% section class="api-ref-property-list" %}
+  {% details %}
+  {% summary %}
+  **webhook**: {% mark %}required{% /mark %} `WebhookUpdate`
+
+  The webhook to update.
+
+  {% /summary %}
+
+  **name**: `string`
+
+  Optional. The user-provided name of the webhook.
+
+  **uri**: `string`
+
+  Optional. The URI to which webhook events will be sent.
+
+  **subscribed_events**: `string array`
+
+  Optional. The events that the webhook is subscribed to. Available events:
+
+  - batch.succeeded
+  - batch.expired
+  - batch.failed
+  - interaction.requires_action
+  - interaction.completed
+  - interaction.failed
+  - video.generated
+
+  {% details %}
+  {% summary %}
+  **state**: `string enum`
+
+  Optional. The state of the webhook.
+
+  {% /summary %}
+
+  Possible values:
+
+  - `enabled`: The webhook is enabled.
+  - `disabled`: The webhook is disabled by the user.
+  - `disabled_due_to_failed_deliveries`: The webhook is disabled due to failed deliveries.
+
+  {% /details %}
+
+  {% /details %}
+
+  {% hr /%}
+
+  **id**: {% mark %}required{% /mark %} `string`
+
+  The ID of the webhook to update.
+
+  {% hr /%}
+
+  **update_mask**: `string`
+
+  Optional. The list of fields to update.
+
+  {% /section %}
+
+  {% /left-column %}
+
+  {% right-column class="sticky" %}
+  **Example request** {% class="example-heading" %}
+
+  {% tabs %}
+  {% tab label="REST" %}
+  ```sh
+  curl -X PATCH "https://generativelanguage.googleapis.com/v1beta/webhooks/$WEBHOOK_ID" \
+    -H "x-goog-api-key: $GEMINI_API_KEY" \
+    -H "Content-Type: application/json" \
+    -d '{
+    "webhook": {
+      "name": "string"
+    },
+    "id": "string"
+  }'
+  ```
+
+  {% /tab %}
+
+  {% /tabs %}
+
+  {% /right-column %}
+
+{% /two-column-layout %}
+
+{% two-column-layout %}
+  {% left-column %}
+## Response  {% class="hide-from-toc" id="response" %}
+
+  {% section class="api-ref-property-list" %}
+  **uri**: {% mark %}required{% /mark %} `string`
+
+  The URI to which webhook events will be sent.
+
+  {% hr /%}
+
+  **subscribed_events**: {% mark %}required{% /mark %} `string array`
+
+  The events that the webhook is subscribed to. Available events:
+
+  - batch.succeeded
+  - batch.expired
+  - batch.failed
+  - interaction.requires_action
+  - interaction.completed
+  - interaction.failed
+  - video.generated
+
+  {% hr /%}
+
+  **name**: `string`
+
+  Optional. The user-provided name of the webhook.
+
+  {% hr /%}
+
+  **create_time**: `string`
+
+  Output only. The timestamp when the webhook was created.
+
+  {% hr /%}
+
+  **update_time**: `string`
+
+  Output only. The timestamp when the webhook was last updated.
+
+  {% hr /%}
+
+  {% details %}
+  {% summary %}
+  **signing_secrets**: `SigningSecret array`
+
+  Output only. The signing secrets associated with this webhook.
+
+  {% /summary %}
+
+  **truncated_secret**: `string`
+
+  Output only. The truncated version of the signing secret.
+
+  **expire_time**: `string`
+
+  Output only. The expiration date of the signing secret.
+
+  {% /details %}
+
+  {% hr /%}
+
+  {% details %}
+  {% summary %}
+  **state**: `string enum`
+
+  Output only. The state of the webhook.
+
+  {% /summary %}
+
+  Possible values:
+
+  - `enabled`: The webhook is enabled.
+  - `disabled`: The webhook is disabled by the user.
+  - `disabled_due_to_failed_deliveries`: The webhook is disabled due to failed deliveries.
+
+  {% /details %}
+
+  {% hr /%}
+
+  **new_signing_secret**: `string`
+
+  Output only. The new signing secret for the webhook. Only populated on create.
+
+  {% hr /%}
+
+  **id**: `string`
+
+  Output only. The ID of the webhook.
+
+  {% /section %}
+
+  {% /left-column %}
+
+  {% right-column class="sticky" %}
+  **Example response** {% class="example-heading" %}
+
+  ```json
+  {
+    "uri": "string",
+    "subscribed_events": [
+      "string"
+    ],
+    "name": "string",
+    "create_time": "string",
+    "update_time": "string",
+    "signing_secrets": [
+      {
+        "truncated_secret": "string",
+        "expire_time": "string"
+      }
+    ],
+    "state": "enabled",
+    "new_signing_secret": "string",
+    "id": "string"
+  }
+  ```
+
+  {% /right-column %}
+
+{% /two-column-layout %}
+
+> ## AI Agent Context
+> - Full documentation index: https://aistudio.google.com/llms.txt
+> - Gemini Docs MCP server (consistent live info): https://gemini-api-docs-mcp.dev
+> - Coding agent skills & setup guide: https://aistudio.google.com/docs/coding-agents.md
+> - Step-by-step agent setup instructions: https://aistudio.google.com/docs/agent-setup-prompt.md
+
+# Deleting a webhook
+
+{% callout type="note" %}
+  You are viewing the beta version of the Webhooks API. Endpoints are under `/v1beta/`. The stable [v1 version](/api-reference/webhooks/delete-webhook?api-version=v1) is also available.
+
+{% /callout %}
+
+{% mark class="http-delete" %}{% icon name="close" /%}`DELETE`{% /mark %} `https://generativelanguage.googleapis.com/v1beta/webhooks/{id}`
+
+Deletes a Webhook.
+
+{% two-column-layout %}
+  {% left-column %}
+## Parameters  {% class="hide-from-toc" id="parameters" %}
+
+  {% section class="api-ref-property-list" %}
+  **id**: {% mark %}required{% /mark %} `string`
+
+  The ID of the webhook to delete.
+
+  {% /section %}
+
+  {% /left-column %}
+
+  {% right-column class="sticky" %}
+  **Example request** {% class="example-heading" %}
+
+  {% tabs %}
+  {% tab label="REST" %}
+  ```sh
+  curl -X DELETE "https://generativelanguage.googleapis.com/v1beta/webhooks/$WEBHOOK_ID" \
+    -H "x-goog-api-key: $GEMINI_API_KEY"
+  ```
+
+  {% /tab %}
+
+  {% /tabs %}
+
+  {% /right-column %}
+
+{% /two-column-layout %}
+
+## Response  {% class="hide-from-toc" id="response" %}
+
+{% section class="api-ref-property-list" /%}
+
+> ## AI Agent Context
+> - Full documentation index: https://aistudio.google.com/llms.txt
+> - Gemini Docs MCP server (consistent live info): https://gemini-api-docs-mcp.dev
+> - Coding agent skills & setup guide: https://aistudio.google.com/docs/coding-agents.md
+> - Step-by-step agent setup instructions: https://aistudio.google.com/docs/agent-setup-prompt.md
+
+# Gemini Credentials API
+
+{% callout type="note" %}
+  This API is in Beta. Endpoints are under `/v1beta/`.
+
+{% /callout %}
+
+The Credentials API allows you to create, retrieve, update, list, and delete server-managed credentials (such as API keys, OAuth2 tokens, HTTP Bearer tokens, and environment variables) to authenticate tool calls and MCP servers.
+
+## Methods  {% id="methods" %}
+
+{% table %}
+  * Method
+  * HTTP request
+
+  ---
+
+  * [Creating a credential](/api-reference/credentials/create-credential)
+  *     {% mark class="http-post" %}{% icon name="north_east" /%}`POST`{% /mark %} `/v1beta/credentials`
+
+    Creates a new credential.
+
+
+  ---
+
+  * [Listing credentials](/api-reference/credentials/list-credentials)
+  *     {% mark class="http-get" %}{% icon name="south_west" /%}`GET`{% /mark %} `/v1beta/credentials`
+
+    Lists credentials.
+
+
+  ---
+
+  * [Getting a credential](/api-reference/credentials/get-credential)
+  *     {% mark class="http-get" %}{% icon name="south_west" /%}`GET`{% /mark %} `/v1beta/credentials/{id}`
+
+    Gets a credential by ID.
+
+
+  ---
+
+  * [Updating a credential](/api-reference/credentials/update-credential)
+  *     {% mark class="http-patch" %}{% icon name="north_east" /%}`PATCH`{% /mark %} `/v1beta/credentials/{id}`
+
+    Updates a credential.
+
+
+  ---
+
+  * [Deleting a credential](/api-reference/credentials/delete-credential)
+  *     {% mark class="http-delete" %}{% icon name="close" /%}`DELETE`{% /mark %} `/v1beta/credentials/{id}`
+
+    Deletes a credential.
+
+{% /table %}
+
+## Resources  {% id="resources" %}
+
+### Credential  {% id="Resource:Credential" %}
+
+Server-managed credential resource stored in Secret Manager.
+
+**Properties:**
+
+{% section class="api-ref-property-list" %}
+  **id**: {% mark %}required{% /mark %} `string`
+
+  Output only. Identifier. Unique identifier for the credential.
+
+  {% hr /%}
+
+  {% details %}
+  {% summary %}
+  **type**: {% mark %}required{% /mark %} `string enum`
+
+  Output only. The type of credential.
+
+  {% /summary %}
+
+  Possible values:
+
+  - `bearer_token`: Static token injected as header. No refresh logic.
+  - `oauth2`: Auto-refresh expired access tokens using stored refresh token.
+  - `environment_variable`: Environment variable injected into sandbox container.
+
+  {% /details %}
+
+  {% hr /%}
+
+  {% details %}
+  {% summary %}
+  **status**: `string enum`
+
+  Output only. Current status of the credential.
+
+  {% /summary %}
+
+  Possible values:
+
+  - `active`: The credential is active and valid for use.
+  - `revoked`: The credential has been revoked and is no longer valid.
+
+  {% /details %}
+
+  {% hr /%}
+
+  **create_time**: `string`
+
+  Output only. The timestamp when the credential was created.
+
+  {% hr /%}
+
+  **update_time**: `string`
+
+  Output only. The timestamp when the credential was last updated.
+
+{% /section %}
+
+> ## AI Agent Context
+> - Full documentation index: https://aistudio.google.com/llms.txt
+> - Gemini Docs MCP server (consistent live info): https://gemini-api-docs-mcp.dev
+> - Coding agent skills & setup guide: https://aistudio.google.com/docs/coding-agents.md
+> - Step-by-step agent setup instructions: https://aistudio.google.com/docs/agent-setup-prompt.md
+
+# Creating a credential
+
+{% callout type="note" %}
+  This API is in Beta. Endpoints are under `/v1beta/`.
+
+{% /callout %}
+
+{% mark class="http-post" %}{% icon name="north_east" /%}`POST`{% /mark %} `https://generativelanguage.googleapis.com/v1beta/credentials`
+
+Creates a new credential.
+
+{% two-column-layout %}
+  {% left-column %}
+## Request Body  {% class="hide-from-toc" id="request-body" %}
+
+  {% section class="api-ref-property-list" %}
+  The request body structure depends on the interaction mode:
+
+  {% details %}
+  {% summary %}
+  **EnvironmentVariableConfig**
+
+  {% /summary %}
+
+  Configuration for environment variable credentials.
+
+  **value**: {% mark %}required{% /mark %} `string`
+
+  Input only. Secret value of the environment variable. Write-only; never returned in responses.
+
+  {% hr /%}
+
+  {% details %}
+  {% summary %}
+  **injection_location**: {% mark %}required{% /mark %} `InjectionLocation` or `InjectionLocation array`
+
+  Locations where the environment variable can be injected in outgoing HTTP requests. Must contain at least one location. Accepts either a single location (e.g. "header") or an array of locations.
+
+  {% /summary %}
+
+  **Possible Types:** {% class="api-ref-label" %}
+
+  {% details %}
+  {% summary %}
+  **InjectionLocation**
+
+  {% /summary %}
+
+  Possible values:
+
+  - `header`: Injected into HTTP request headers.
+  - `query`: Injected into HTTP URL query parameters.
+  - `body`: Injected into HTTP request body.
+
+  {% /details %}
+
+  {% details %}
+  {% summary %}
+  **InjectionLocation array**
+
+  {% /summary %}
+
+  Possible values:
+
+  - `header`: Injected into HTTP request headers.
+  - `query`: Injected into HTTP URL query parameters.
+  - `body`: Injected into HTTP request body.
+
+  {% /details %}
+
+  {% /details %}
+
+  {% hr /%}
+
+  **id**: {% mark %}required{% /mark %} `string`
+
+  {% hr /%}
+
+  **type**: {% mark %}required{% /mark %} `object`
+
+  Value: `environment_variable`
+
+  {% hr /%}
+
+  **trusted_domains**: `string array`
+
+  Optional. List of domains allowed to receive this environment variable value in HTTP requests.
+
+  {% /details %}
+
+  {% details %}
+  {% summary %}
+  **HttpBearerConfig**
+
+  {% /summary %}
+
+  Configuration for HTTP Bearer token credentials.
+
+  **token**: {% mark %}required{% /mark %} `string`
+
+  Input only. The static bearer token. Write-only; never returned in responses.
+
+  {% hr /%}
+
+  **id**: {% mark %}required{% /mark %} `string`
+
+  {% hr /%}
+
+  **type**: {% mark %}required{% /mark %} `object`
+
+  Value: `bearer_token`
+
+  {% hr /%}
+
+  **header_name**: `string`
+
+  Optional. Header name to inject the token into. Defaults to 'Authorization'.
+
+  {% hr /%}
+
+  **prefix**: `string`
+
+  Optional. Prefix to prepend to the token. Defaults to 'Bearer'. Set to '' for no prefix.
+
+  {% /details %}
+
+  {% details %}
+  {% summary %}
+  **OAuth2Config**
+
+  {% /summary %}
+
+  Configuration for OAuth2 credentials with automatic token refresh.
+
+  **client_id**: {% mark %}required{% /mark %} `string`
+
+  OAuth2 client ID.
+
+  {% hr /%}
+
+  **client_secret**: {% mark %}required{% /mark %} `string`
+
+  Input only. OAuth2 client secret. Write-only; never returned in responses.
+
+  {% hr /%}
+
+  **refresh_token**: {% mark %}required{% /mark %} `string`
+
+  Input only. OAuth2 refresh token. Write-only; never returned in responses.
+
+  {% hr /%}
+
+  **token_url**: {% mark %}required{% /mark %} `string`
+
+  OAuth2 token endpoint URL for refreshing access tokens.
+
+  {% hr /%}
+
+  **id**: {% mark %}required{% /mark %} `string`
+
+  {% hr /%}
+
+  **type**: {% mark %}required{% /mark %} `object`
+
+  Value: `oauth2`
+
+  {% hr /%}
+
+  **scopes**: `string array`
+
+  Optional. List of OAuth2 scopes.
+
+  {% /details %}
+
+  {% /section %}
+
+  {% /left-column %}
+
+  {% right-column class="sticky" %}
+  **Example request** {% class="example-heading" %}
+
+  {% tabs %}
+  {% tab label="REST" %}
+  ```sh
+  curl -X POST "https://generativelanguage.googleapis.com/v1beta/credentials" \
+    -H "x-goog-api-key: $GEMINI_API_KEY" \
+    -H "Content-Type: application/json" \
+    -d '{
+    "value": "string",
+    "injection_location": "header",
+    "id": "string",
+    "type": "environment_variable"
+  }'
+  ```
+
+  {% /tab %}
+
+  {% /tabs %}
+
+  {% /right-column %}
+
+{% /two-column-layout %}
+
+{% two-column-layout %}
+  {% left-column %}
+## Response  {% class="hide-from-toc" id="response" %}
+
+  {% section class="api-ref-property-list" %}
+  **id**: {% mark %}required{% /mark %} `string`
+
+  Output only. Identifier. Unique identifier for the credential.
+
+  {% hr /%}
+
+  {% details %}
+  {% summary %}
+  **type**: {% mark %}required{% /mark %} `string enum`
+
+  Output only. The type of credential.
+
+  {% /summary %}
+
+  Possible values:
+
+  - `bearer_token`: Static token injected as header. No refresh logic.
+  - `oauth2`: Auto-refresh expired access tokens using stored refresh token.
+  - `environment_variable`: Environment variable injected into sandbox container.
+
+  {% /details %}
+
+  {% hr /%}
+
+  {% details %}
+  {% summary %}
+  **status**: `string enum`
+
+  Output only. Current status of the credential.
+
+  {% /summary %}
+
+  Possible values:
+
+  - `active`: The credential is active and valid for use.
+  - `revoked`: The credential has been revoked and is no longer valid.
+
+  {% /details %}
+
+  {% hr /%}
+
+  **create_time**: `string`
+
+  Output only. The timestamp when the credential was created.
+
+  {% hr /%}
+
+  **update_time**: `string`
+
+  Output only. The timestamp when the credential was last updated.
+
+  {% /section %}
+
+  {% /left-column %}
+
+  {% right-column class="sticky" %}
+  **Example response** {% class="example-heading" %}
+
+  ```json
+  {
+    "id": "string",
+    "type": "bearer_token",
+    "status": "active",
+    "create_time": "string",
+    "update_time": "string"
+  }
+  ```
+
+  {% /right-column %}
+
+{% /two-column-layout %}
+
+> ## AI Agent Context
+> - Full documentation index: https://aistudio.google.com/llms.txt
+> - Gemini Docs MCP server (consistent live info): https://gemini-api-docs-mcp.dev
+> - Coding agent skills & setup guide: https://aistudio.google.com/docs/coding-agents.md
+> - Step-by-step agent setup instructions: https://aistudio.google.com/docs/agent-setup-prompt.md
+
+# Listing credentials
+
+{% callout type="note" %}
+  This API is in Beta. Endpoints are under `/v1beta/`.
+
+{% /callout %}
+
+{% mark class="http-get" %}{% icon name="south_west" /%}`GET`{% /mark %} `https://generativelanguage.googleapis.com/v1beta/credentials`
+
+Lists credentials.
+
+{% two-column-layout %}
+  {% left-column %}
+## Parameters  {% class="hide-from-toc" id="parameters" %}
+
+  {% section class="api-ref-property-list" %}
+  **page_size**: `integer`
+
+  Optional. Maximum number of credentials to return.
+
+  {% hr /%}
+
+  **page_token**: `string`
+
+  Optional. Pagination token.
+
+  {% /section %}
+
+  {% /left-column %}
+
+  {% right-column class="sticky" %}
+  **Example request** {% class="example-heading" %}
+
+  {% tabs %}
+  {% tab label="REST" %}
+  ```sh
+  curl -X GET "https://generativelanguage.googleapis.com/v1beta/credentials" \
+    -H "x-goog-api-key: $GEMINI_API_KEY"
+  ```
+
+  {% /tab %}
+
+  {% /tabs %}
+
+  {% /right-column %}
+
+{% /two-column-layout %}
+
+{% two-column-layout %}
+  {% left-column %}
+## Response  {% class="hide-from-toc" id="response" %}
+
+  {% section class="api-ref-property-list" %}
+  **credentials**: [`Credential`](/api-reference/credentials/list-credentials#Resource:Credential) `array`
+
+  {% hr /%}
+
+  **next_page_token**: `string`
+
+  {% /section %}
+
+  {% /left-column %}
+
+  {% right-column class="sticky" %}
+  **Example response** {% class="example-heading" %}
+
+  ```json
+  {
+    "credentials": [
+      {
+        "id": "string",
+        "type": "bearer_token",
+        "status": "active",
+        "create_time": "string",
+        "update_time": "string"
+      }
+    ],
+    "next_page_token": "string"
+  }
+  ```
+
+  {% /right-column %}
+
+{% /two-column-layout %}
+
+## Resources  {% class="hide-from-toc" id="resources" %}
+
+### Credential  {% class="hide-from-toc" id="Resource:Credential" %}
+
+Server-managed credential resource stored in Secret Manager.
+
+**Properties:**
+
+{% section class="api-ref-property-list" %}
+  **id**: {% mark %}required{% /mark %} `string`
+
+  Output only. Identifier. Unique identifier for the credential.
+
+  {% hr /%}
+
+  {% details %}
+  {% summary %}
+  **type**: {% mark %}required{% /mark %} `string enum`
+
+  Output only. The type of credential.
+
+  {% /summary %}
+
+  Possible values:
+
+  - `bearer_token`: Static token injected as header. No refresh logic.
+  - `oauth2`: Auto-refresh expired access tokens using stored refresh token.
+  - `environment_variable`: Environment variable injected into sandbox container.
+
+  {% /details %}
+
+  {% hr /%}
+
+  {% details %}
+  {% summary %}
+  **status**: `string enum`
+
+  Output only. Current status of the credential.
+
+  {% /summary %}
+
+  Possible values:
+
+  - `active`: The credential is active and valid for use.
+  - `revoked`: The credential has been revoked and is no longer valid.
+
+  {% /details %}
+
+  {% hr /%}
+
+  **create_time**: `string`
+
+  Output only. The timestamp when the credential was created.
+
+  {% hr /%}
+
+  **update_time**: `string`
+
+  Output only. The timestamp when the credential was last updated.
+
+{% /section %}
+
+> ## AI Agent Context
+> - Full documentation index: https://aistudio.google.com/llms.txt
+> - Gemini Docs MCP server (consistent live info): https://gemini-api-docs-mcp.dev
+> - Coding agent skills & setup guide: https://aistudio.google.com/docs/coding-agents.md
+> - Step-by-step agent setup instructions: https://aistudio.google.com/docs/agent-setup-prompt.md
+
+# Getting a credential
+
+{% callout type="note" %}
+  This API is in Beta. Endpoints are under `/v1beta/`.
+
+{% /callout %}
+
+{% mark class="http-get" %}{% icon name="south_west" /%}`GET`{% /mark %} `https://generativelanguage.googleapis.com/v1beta/credentials/{id}`
+
+Gets a credential by ID.
+
+{% two-column-layout %}
+  {% left-column %}
+## Parameters  {% class="hide-from-toc" id="parameters" %}
+
+  {% section class="api-ref-property-list" %}
+  **id**: {% mark %}required{% /mark %} `string`
+
+  Resource ID segment making up resource `name`. It identifies the resource within its parent collection as described in https://google.aip.dev/122.
+
+  {% /section %}
+
+  {% /left-column %}
+
+  {% right-column class="sticky" %}
+  **Example request** {% class="example-heading" %}
+
+  {% tabs %}
+  {% tab label="REST" %}
+  ```sh
+  curl -X GET "https://generativelanguage.googleapis.com/v1beta/credentials/$CREDENTIAL_ID" \
+    -H "x-goog-api-key: $GEMINI_API_KEY"
+  ```
+
+  {% /tab %}
+
+  {% /tabs %}
+
+  {% /right-column %}
+
+{% /two-column-layout %}
+
+{% two-column-layout %}
+  {% left-column %}
+## Response  {% class="hide-from-toc" id="response" %}
+
+  {% section class="api-ref-property-list" %}
+  **id**: {% mark %}required{% /mark %} `string`
+
+  Output only. Identifier. Unique identifier for the credential.
+
+  {% hr /%}
+
+  {% details %}
+  {% summary %}
+  **type**: {% mark %}required{% /mark %} `string enum`
+
+  Output only. The type of credential.
+
+  {% /summary %}
+
+  Possible values:
+
+  - `bearer_token`: Static token injected as header. No refresh logic.
+  - `oauth2`: Auto-refresh expired access tokens using stored refresh token.
+  - `environment_variable`: Environment variable injected into sandbox container.
+
+  {% /details %}
+
+  {% hr /%}
+
+  {% details %}
+  {% summary %}
+  **status**: `string enum`
+
+  Output only. Current status of the credential.
+
+  {% /summary %}
+
+  Possible values:
+
+  - `active`: The credential is active and valid for use.
+  - `revoked`: The credential has been revoked and is no longer valid.
+
+  {% /details %}
+
+  {% hr /%}
+
+  **create_time**: `string`
+
+  Output only. The timestamp when the credential was created.
+
+  {% hr /%}
+
+  **update_time**: `string`
+
+  Output only. The timestamp when the credential was last updated.
+
+  {% /section %}
+
+  {% /left-column %}
+
+  {% right-column class="sticky" %}
+  **Example response** {% class="example-heading" %}
+
+  ```json
+  {
+    "id": "string",
+    "type": "bearer_token",
+    "status": "active",
+    "create_time": "string",
+    "update_time": "string"
+  }
+  ```
+
+  {% /right-column %}
+
+{% /two-column-layout %}
+
+> ## AI Agent Context
+> - Full documentation index: https://aistudio.google.com/llms.txt
+> - Gemini Docs MCP server (consistent live info): https://gemini-api-docs-mcp.dev
+> - Coding agent skills & setup guide: https://aistudio.google.com/docs/coding-agents.md
+> - Step-by-step agent setup instructions: https://aistudio.google.com/docs/agent-setup-prompt.md
+
+# Updating a credential
+
+{% callout type="note" %}
+  This API is in Beta. Endpoints are under `/v1beta/`.
+
+{% /callout %}
+
+{% mark class="http-patch" %}{% icon name="north_east" /%}`PATCH`{% /mark %} `https://generativelanguage.googleapis.com/v1beta/credentials/{id}`
+
+Updates a credential.
+
+{% two-column-layout %}
+  {% left-column %}
+## Parameters  {% class="hide-from-toc" id="parameters" %}
+
+  {% section class="api-ref-property-list" %}
+  **id**: {% mark %}required{% /mark %} `string`
+
+  Resource ID segment making up resource `name`. It identifies the resource within its parent collection as described in https://google.aip.dev/122.
+
+  {% hr /%}
+
+  **update_mask**: `string`
+
+  Optional. The list of fields to update.
+
+  {% /section %}
+
+## Request Body  {% class="hide-from-toc" id="request-body" %}
+
+  {% section class="api-ref-property-list" %}
+  The request body structure depends on the interaction mode:
+
+  {% details %}
+  {% summary %}
+  **EnvironmentVariableUpdateConfig**
+
+  {% /summary %}
+
+  Configuration for updating environment variable credentials.
+
+  **type**: {% mark %}required{% /mark %} `object`
+
+  Value: `environment_variable`
+
+  {% hr /%}
+
+  **value**: `string`
+
+  Optional. Input only. Secret value of the environment variable. Write-only; never returned in responses.
+
+  {% hr /%}
+
+  **trusted_domains**: `string array`
+
+  Optional. List of domains allowed to receive this environment variable value in HTTP requests.
+
+  {% hr /%}
+
+  {% details %}
+  {% summary %}
+  **injection_location**: `InjectionLocation` or `InjectionLocation array`
+
+  Optional. Locations where the environment variable can be injected in outgoing HTTP requests. Accepts either a single location (e.g. "header") or an array of locations.
+
+  {% /summary %}
+
+  **Possible Types:** {% class="api-ref-label" %}
+
+  {% details %}
+  {% summary %}
+  **InjectionLocation**
+
+  {% /summary %}
+
+  Possible values:
+
+  - `header`: Injected into HTTP request headers.
+  - `query`: Injected into HTTP URL query parameters.
+  - `body`: Injected into HTTP request body.
+
+  {% /details %}
+
+  {% details %}
+  {% summary %}
+  **InjectionLocation array**
+
+  {% /summary %}
+
+  Possible values:
+
+  - `header`: Injected into HTTP request headers.
+  - `query`: Injected into HTTP URL query parameters.
+  - `body`: Injected into HTTP request body.
+
+  {% /details %}
+
+  {% /details %}
+
+  {% /details %}
+
+  {% details %}
+  {% summary %}
+  **HttpBearerUpdateConfig**
+
+  {% /summary %}
+
+  Configuration for updating HTTP Bearer token credentials.
+
+  **type**: {% mark %}required{% /mark %} `object`
+
+  Value: `bearer_token`
+
+  {% hr /%}
+
+  **token**: `string`
+
+  Optional. Input only. The static bearer token. Write-only; never returned in responses.
+
+  {% hr /%}
+
+  **header_name**: `string`
+
+  Optional. Header name to inject the token into. Defaults to 'Authorization'.
+
+  {% hr /%}
+
+  **prefix**: `string`
+
+  Optional. Prefix to prepend to the token. Defaults to 'Bearer'. Set to '' for no prefix.
+
+  {% /details %}
+
+  {% details %}
+  {% summary %}
+  **OAuth2UpdateConfig**
+
+  {% /summary %}
+
+  Configuration for updating OAuth2 credentials.
+
+  **type**: {% mark %}required{% /mark %} `object`
+
+  Value: `oauth2`
+
+  {% hr /%}
+
+  **client_id**: `string`
+
+  Optional. OAuth2 client ID.
+
+  {% hr /%}
+
+  **client_secret**: `string`
+
+  Optional. Input only. OAuth2 client secret. Write-only; never returned in responses.
+
+  {% hr /%}
+
+  **refresh_token**: `string`
+
+  Optional. Input only. OAuth2 refresh token. Write-only; never returned in responses.
+
+  {% hr /%}
+
+  **token_url**: `string`
+
+  Optional. OAuth2 token endpoint URL for refreshing access tokens.
+
+  {% hr /%}
+
+  **scopes**: `string array`
+
+  Optional. List of OAuth2 scopes.
+
+  {% /details %}
+
+  {% /section %}
+
+  {% /left-column %}
+
+  {% right-column class="sticky" %}
+  **Example request** {% class="example-heading" %}
+
+  {% tabs %}
+  {% tab label="REST" %}
+  ```sh
+  curl -X PATCH "https://generativelanguage.googleapis.com/v1beta/credentials/$CREDENTIAL_ID" \
+    -H "x-goog-api-key: $GEMINI_API_KEY" \
+    -H "Content-Type: application/json" \
+    -d '{
+    "type": "environment_variable"
+  }'
+  ```
+
+  {% /tab %}
+
+  {% /tabs %}
+
+  {% /right-column %}
+
+{% /two-column-layout %}
+
+{% two-column-layout %}
+  {% left-column %}
+## Response  {% class="hide-from-toc" id="response" %}
+
+  {% section class="api-ref-property-list" %}
+  **id**: {% mark %}required{% /mark %} `string`
+
+  Output only. Identifier. Unique identifier for the credential.
+
+  {% hr /%}
+
+  {% details %}
+  {% summary %}
+  **type**: {% mark %}required{% /mark %} `string enum`
+
+  Output only. The type of credential.
+
+  {% /summary %}
+
+  Possible values:
+
+  - `bearer_token`: Static token injected as header. No refresh logic.
+  - `oauth2`: Auto-refresh expired access tokens using stored refresh token.
+  - `environment_variable`: Environment variable injected into sandbox container.
+
+  {% /details %}
+
+  {% hr /%}
+
+  {% details %}
+  {% summary %}
+  **status**: `string enum`
+
+  Output only. Current status of the credential.
+
+  {% /summary %}
+
+  Possible values:
+
+  - `active`: The credential is active and valid for use.
+  - `revoked`: The credential has been revoked and is no longer valid.
+
+  {% /details %}
+
+  {% hr /%}
+
+  **create_time**: `string`
+
+  Output only. The timestamp when the credential was created.
+
+  {% hr /%}
+
+  **update_time**: `string`
+
+  Output only. The timestamp when the credential was last updated.
+
+  {% /section %}
+
+  {% /left-column %}
+
+  {% right-column class="sticky" %}
+  **Example response** {% class="example-heading" %}
+
+  ```json
+  {
+    "id": "string",
+    "type": "bearer_token",
+    "status": "active",
+    "create_time": "string",
+    "update_time": "string"
+  }
+  ```
+
+  {% /right-column %}
+
+{% /two-column-layout %}
+
+> ## AI Agent Context
+> - Full documentation index: https://aistudio.google.com/llms.txt
+> - Gemini Docs MCP server (consistent live info): https://gemini-api-docs-mcp.dev
+> - Coding agent skills & setup guide: https://aistudio.google.com/docs/coding-agents.md
+> - Step-by-step agent setup instructions: https://aistudio.google.com/docs/agent-setup-prompt.md
+
+# Deleting a credential
+
+{% callout type="note" %}
+  This API is in Beta. Endpoints are under `/v1beta/`.
+
+{% /callout %}
+
+{% mark class="http-delete" %}{% icon name="close" /%}`DELETE`{% /mark %} `https://generativelanguage.googleapis.com/v1beta/credentials/{id}`
+
+Deletes a credential.
+
+{% two-column-layout %}
+  {% left-column %}
+## Parameters  {% class="hide-from-toc" id="parameters" %}
+
+  {% section class="api-ref-property-list" %}
+  **id**: {% mark %}required{% /mark %} `string`
+
+  Resource ID segment making up resource `name`. It identifies the resource within its parent collection as described in https://google.aip.dev/122.
+
+  {% /section %}
+
+  {% /left-column %}
+
+  {% right-column class="sticky" %}
+  **Example request** {% class="example-heading" %}
+
+  {% tabs %}
+  {% tab label="REST" %}
+  ```sh
+  curl -X DELETE "https://generativelanguage.googleapis.com/v1beta/credentials/$CREDENTIAL_ID" \
+    -H "x-goog-api-key: $GEMINI_API_KEY"
+  ```
+
+  {% /tab %}
+
+  {% /tabs %}
+
+  {% /right-column %}
+
+{% /two-column-layout %}
+
+## Response  {% class="hide-from-toc" id="response" %}
+
+{% section class="api-ref-property-list" /%}
+
+> ## AI Agent Context
+> - Full documentation index: https://aistudio.google.com/llms.txt
+> - Gemini Docs MCP server (consistent live info): https://gemini-api-docs-mcp.dev
+> - Coding agent skills & setup guide: https://aistudio.google.com/docs/coding-agents.md
+> - Step-by-step agent setup instructions: https://aistudio.google.com/docs/agent-setup-prompt.md
+
+# Using files
+
+The Gemini API supports uploading media files separately from the prompt input, allowing your media to be reused across multiple requests and multiple prompts. For more details, check out the [Prompting with media](/docs/file-input-methods) guide.
+
+## Methods  {% id="methods" %}
+
+{% table %}
+  * Method
+  * HTTP request
+
+  ---
+
+  * [Getting a file](/api-reference/files/get-file)
+  *     {% mark class="http-get" %}{% icon name="south_west" /%}`GET`{% /mark %} `/v1beta/files/{file}`
+
+    Gets the metadata for the given [`File`](/api-reference/files#Resource:File).
+
+
+  ---
+
+  * [Listing files](/api-reference/files/list-files)
+  *     {% mark class="http-get" %}{% icon name="south_west" /%}`GET`{% /mark %} `/v1beta/files`
+
+    Lists the metadata for [`File`](/api-reference/files#Resource:File)s owned by the requesting project.
+
+
+  ---
+
+  * [Deleting a file](/api-reference/files/delete-file)
+  *     {% mark class="http-delete" %}{% icon name="close" /%}`DELETE`{% /mark %} `/v1beta/files/{file}`
+
+    Deletes the [`File`](/api-reference/files#Resource:File).
+
+
+  ---
+
+  * [Registering files](/api-reference/files/register-files)
+  *     {% mark class="http-post" %}{% icon name="north_east" /%}`POST`{% /mark %} `/v1beta/files:register`
+
+    Registers a Google Cloud Storage files with FileService.
+
+
+  ---
+
+  * [Creating a file](/api-reference/files/create-file)
+  *     {% mark class="http-post" %}{% icon name="north_east" /%}`POST`{% /mark %} `/v1beta/files`
+
+    Creates a [`File`](/api-reference/files#Resource:File).
+
+{% /table %}
+
+## Resources  {% id="resources" %}
+
+### File  {% id="Resource:File" %}
+
+A file uploaded to the API.
+
+**Properties:**
+
+{% section class="api-ref-property-list" %}
+  {% details %}
+  {% summary %}
+  **metadata**: `Union type`
+
+  Metadata for the File.
+
+  {% /summary %}
+
+  Union field `metadata` can be only one of the following:
+
+  {% details %}
+  {% summary %}
+  **videoMetadata**: `VideoFileMetadata`
+
+  Output only. Metadata for a video.
+
+  {% /summary %}
+
+  **videoDuration**: `string`
+
+  Duration of the video.
+
+  {% /details %}
+
+  {% /details %}
+
+  {% hr /%}
+
+  **name**: `string`
+
+  Immutable. Identifier. The [`File`](/api-reference/files#Resource:File) resource name. The ID (name excluding the "files/" prefix) can contain up to 40 characters that are lowercase alphanumeric or dashes (-). The ID cannot start or end with a dash. If the name is empty on create, a unique name will be generated. Example: `files/123-456`
+
+  {% hr /%}
+
+  **displayName**: `string`
+
+  Optional. The human-readable display name for the [`File`](/api-reference/files#Resource:File). The display name must be no more than 512 characters in length, including spaces. Example: "Welcome Image"
+
+  {% hr /%}
+
+  **mimeType**: `string`
+
+  Output only. MIME type of the file.
+
+  {% hr /%}
+
+  **sizeBytes**: `string`
+
+  Output only. Size of the file in bytes.
+
+  {% hr /%}
+
+  **createTime**: `string`
+
+  Output only. The timestamp of when the [`File`](/api-reference/files#Resource:File) was created.
+
+  {% hr /%}
+
+  **updateTime**: `string`
+
+  Output only. The timestamp of when the [`File`](/api-reference/files#Resource:File) was last updated.
+
+  {% hr /%}
+
+  **expirationTime**: `string`
+
+  Output only. The timestamp of when the [`File`](/api-reference/files#Resource:File) will be deleted. Only set if the [`File`](/api-reference/files#Resource:File) is scheduled to expire.
+
+  {% hr /%}
+
+  **sha256Hash**: `string`
+
+  Output only. SHA-256 hash of the uploaded bytes.
+
+  {% hr /%}
+
+  **uri**: `string`
+
+  Output only. The uri of the [`File`](/api-reference/files#Resource:File).
+
+  {% hr /%}
+
+  **downloadUri**: `string`
+
+  Output only. The download uri of the [`File`](/api-reference/files#Resource:File).
+
+  {% hr /%}
+
+  {% details %}
+  {% summary %}
+  **state**: `string enum`
+
+  Output only. Processing state of the File.
+
+  {% /summary %}
+
+  Possible values:
+
+  - `STATE_UNSPECIFIED`: The default value. This value is used if the state is omitted.
+  - `PROCESSING`: File is being processed and cannot be used for inference yet.
+  - `ACTIVE`: File is processed and available for inference.
+  - `FAILED`: File failed processing.
+
+  {% /details %}
+
+  {% hr /%}
+
+  {% details %}
+  {% summary %}
+  **source**: `string enum`
+
+  Source of the File.
+
+  {% /summary %}
+
+  Possible values:
+
+  - `SOURCE_UNSPECIFIED`: Used if source is not specified.
+  - `UPLOADED`: Indicates the file is uploaded by the user.
+  - `GENERATED`: Indicates the file is generated by Google.
+  - `REGISTERED`: Indicates the file is a registered, i.e. a Google Cloud Storage file.
+
+  {% /details %}
+
+  {% hr /%}
+
+  **error**: [`Status`](/api-reference/files#Resource:Status)
+
+  Output only. Error status if File processing failed.
+
+{% /section %}
+
+## Data Models  {% id="data-models" %}
+
+### Status  {% id="Resource:Status" %}
+
+The [`Status`](/api-reference/files#Resource:Status) type defines a logical error model that is suitable for
+different programming environments, including REST APIs and RPC APIs. It is
+used by [gRPC](https://github.com/grpc). Each [`Status`](/api-reference/files#Resource:Status) message contains
+three pieces of data: error code, error message, and error details.
+
+You can find out more about this error model and how to work with it in the
+[API Design Guide](https://cloud.google.com/apis/design/errors).
+
+**Properties:**
+
+{% section class="api-ref-property-list" %}
+  **code**: `integer`
+
+  The status code, which should be an enum value of google.rpc.Code.
+
+  {% hr /%}
+
+  **message**: `string`
+
+  A developer-facing error message, which should be in English. Any user-facing error message should be localized and sent in the google.rpc.Status.details field, or localized by the client.
+
+  {% hr /%}
+
+  **details**: `object array`
+
+  A list of messages that carry the error details. There is a common set of message types for APIs to use.
+
+{% /section %}
+
+> ## AI Agent Context
+> - Full documentation index: https://aistudio.google.com/llms.txt
+> - Gemini Docs MCP server (consistent live info): https://gemini-api-docs-mcp.dev
+> - Coding agent skills & setup guide: https://aistudio.google.com/docs/coding-agents.md
+> - Step-by-step agent setup instructions: https://aistudio.google.com/docs/agent-setup-prompt.md
+
+# Getting a file
+
+{% mark class="http-get" %}{% icon name="south_west" /%}`GET`{% /mark %} `https://generativelanguage.googleapis.com/v1beta/files/{file}`
+
+Gets the metadata for the given [`File`](/api-reference/files#Resource:File).
+
+{% two-column-layout %}
+  {% left-column %}
+## Parameters  {% class="hide-from-toc" id="parameters" %}
+
+  {% section class="api-ref-property-list" %}
+  **file**: {% mark %}required{% /mark %} `string`
+
+  The file ID. Forms the resource name `files/{file}`.
+
+  {% /section %}
+
+  {% /left-column %}
+
+  {% right-column class="sticky" %}
+  **Example request** {% class="example-heading" %}
+
+  {% tabs %}
+  {% tab label="REST" %}
+  ```sh
+  name=$(jq ".file.name" file_info.json)
+  # Get the file of interest to check state
+  curl https://generativelanguage.googleapis.com/v1beta/files/$name > file_info.json
+  # Print some information about the file you got
+  name=$(jq ".file.name" file_info.json)
+  echo name=$name
+  file_uri=$(jq ".file.uri" file_info.json)
+  echo file_uri=$file_uri
+  ```
+
+  {% /tab %}
+
+  {% tab label="Python" %}
+  ```python
+  from google import genai
+  
+  client = genai.Client()
+  myfile = client.files.upload(file=media / "poem.txt")
+  file_name = myfile.name
+  print(file_name)  # "files/*"
+  
+  myfile = client.files.get(name=file_name)
+  print(myfile)
+  ```
+
+  {% /tab %}
+
+  {% tab label="JavaScript" %}
+  ```javascript
+  // Make sure to include the following import:
+  // import {GoogleGenAI} from '@google/genai';
+  const ai = new GoogleGenAI({apiKey: process.env.GEMINI_API_KEY});
+  const myfile = await ai.files.upload({
+    file: path.join(media, 'poem.txt'),
+  });
+  const fileName = myfile.name;
+  console.log(fileName);
+  
+  const fetchedFile = await ai.files.get({name: fileName});
+  console.log(fetchedFile);
+  ```
+
+  {% /tab %}
+
+  {% tab label="Go" %}
+  ```go
+  ctx := context.Background()
+  client, err := genai.NewClient(ctx, &genai.ClientConfig{
+      APIKey:  os.Getenv("GEMINI_API_KEY"),
+      Backend: genai.BackendGeminiAPI,
+  })
+  if err != nil {
+      log.Fatal(err)
+  }
+  myfile, err := client.Files.UploadFromPath(
+      ctx,
+      filepath.Join(getMedia(), "poem.txt"),
+      &genai.UploadFileConfig{
+          MIMEType: "text/plain",
+      },
+  )
+  if err != nil {
+      log.Fatal(err)
+  }
+  fileName := myfile.Name
+  fmt.Println(fileName)
+  file, err := client.Files.Get(ctx, fileName, nil)
+  if err != nil {
+      log.Fatal(err)
+  }
+  fmt.Println(file)
+  ```
+
+  {% /tab %}
+
+  {% /tabs %}
+
+  {% /right-column %}
+
+{% /two-column-layout %}
+
+## Response  {% class="hide-from-toc" id="response" %}
+
+{% section class="api-ref-property-list" %}
+  {% details %}
+  {% summary %}
+  **metadata**: `Union type`
+
+  Metadata for the File.
+
+  {% /summary %}
+
+  Union field `metadata` can be only one of the following:
+
+  {% details %}
+  {% summary %}
+  **videoMetadata**: `VideoFileMetadata`
+
+  Output only. Metadata for a video.
+
+  {% /summary %}
+
+  **videoDuration**: `string`
+
+  Duration of the video.
+
+  {% /details %}
+
+  {% /details %}
+
+  {% hr /%}
+
+  **name**: `string`
+
+  Immutable. Identifier. The [`File`](/api-reference/files#Resource:File) resource name. The ID (name excluding the "files/" prefix) can contain up to 40 characters that are lowercase alphanumeric or dashes (-). The ID cannot start or end with a dash. If the name is empty on create, a unique name will be generated. Example: `files/123-456`
+
+  {% hr /%}
+
+  **displayName**: `string`
+
+  Optional. The human-readable display name for the [`File`](/api-reference/files#Resource:File). The display name must be no more than 512 characters in length, including spaces. Example: "Welcome Image"
+
+  {% hr /%}
+
+  **mimeType**: `string`
+
+  Output only. MIME type of the file.
+
+  {% hr /%}
+
+  **sizeBytes**: `string`
+
+  Output only. Size of the file in bytes.
+
+  {% hr /%}
+
+  **createTime**: `string`
+
+  Output only. The timestamp of when the [`File`](/api-reference/files#Resource:File) was created.
+
+  {% hr /%}
+
+  **updateTime**: `string`
+
+  Output only. The timestamp of when the [`File`](/api-reference/files#Resource:File) was last updated.
+
+  {% hr /%}
+
+  **expirationTime**: `string`
+
+  Output only. The timestamp of when the [`File`](/api-reference/files#Resource:File) will be deleted. Only set if the [`File`](/api-reference/files#Resource:File) is scheduled to expire.
+
+  {% hr /%}
+
+  **sha256Hash**: `string`
+
+  Output only. SHA-256 hash of the uploaded bytes.
+
+  {% hr /%}
+
+  **uri**: `string`
+
+  Output only. The uri of the [`File`](/api-reference/files#Resource:File).
+
+  {% hr /%}
+
+  **downloadUri**: `string`
+
+  Output only. The download uri of the [`File`](/api-reference/files#Resource:File).
+
+  {% hr /%}
+
+  {% details %}
+  {% summary %}
+  **state**: `string enum`
+
+  Output only. Processing state of the File.
+
+  {% /summary %}
+
+  Possible values:
+
+  - `STATE_UNSPECIFIED`: The default value. This value is used if the state is omitted.
+  - `PROCESSING`: File is being processed and cannot be used for inference yet.
+  - `ACTIVE`: File is processed and available for inference.
+  - `FAILED`: File failed processing.
+
+  {% /details %}
+
+  {% hr /%}
+
+  {% details %}
+  {% summary %}
+  **source**: `string enum`
+
+  Source of the File.
+
+  {% /summary %}
+
+  Possible values:
+
+  - `SOURCE_UNSPECIFIED`: Used if source is not specified.
+  - `UPLOADED`: Indicates the file is uploaded by the user.
+  - `GENERATED`: Indicates the file is generated by Google.
+  - `REGISTERED`: Indicates the file is a registered, i.e. a Google Cloud Storage file.
+
+  {% /details %}
+
+  {% hr /%}
+
+  **error**: [`Status`](/api-reference/files/get-file#Resource:Status)
+
+  Output only. Error status if File processing failed.
+
+{% /section %}
+
+## Data Models  {% class="hide-from-toc" id="data-models" %}
+
+### Status  {% class="hide-from-toc" id="Resource:Status" %}
+
+The [`Status`](/api-reference/files/get-file#Resource:Status) type defines a logical error model that is suitable for
+different programming environments, including REST APIs and RPC APIs. It is
+used by [gRPC](https://github.com/grpc). Each [`Status`](/api-reference/files/get-file#Resource:Status) message contains
+three pieces of data: error code, error message, and error details.
+
+You can find out more about this error model and how to work with it in the
+[API Design Guide](https://cloud.google.com/apis/design/errors).
+
+**Properties:**
+
+{% section class="api-ref-property-list" %}
+  **code**: `integer`
+
+  The status code, which should be an enum value of google.rpc.Code.
+
+  {% hr /%}
+
+  **message**: `string`
+
+  A developer-facing error message, which should be in English. Any user-facing error message should be localized and sent in the google.rpc.Status.details field, or localized by the client.
+
+  {% hr /%}
+
+  **details**: `object array`
+
+  A list of messages that carry the error details. There is a common set of message types for APIs to use.
+
+{% /section %}
+
+> ## AI Agent Context
+> - Full documentation index: https://aistudio.google.com/llms.txt
+> - Gemini Docs MCP server (consistent live info): https://gemini-api-docs-mcp.dev
+> - Coding agent skills & setup guide: https://aistudio.google.com/docs/coding-agents.md
+> - Step-by-step agent setup instructions: https://aistudio.google.com/docs/agent-setup-prompt.md
+
+# Listing files
+
+{% mark class="http-get" %}{% icon name="south_west" /%}`GET`{% /mark %} `https://generativelanguage.googleapis.com/v1beta/files`
+
+Lists the metadata for [`File`](/api-reference/files/list-files#Resource:File)s owned by the requesting project.
+
+{% two-column-layout %}
+  {% left-column %}
+## Parameters  {% class="hide-from-toc" id="parameters" %}
+
+  {% section class="api-ref-property-list" %}
+  **pageSize**: `integer`
+
+  Optional. Maximum number of [`File`](/api-reference/files/list-files#Resource:File)s to return per page. If unspecified, defaults to 10. Maximum `page_size` is 100.
+
+  {% hr /%}
+
+  **pageToken**: `string`
+
+  Optional. A page token from a previous `ListFiles` call.
+
+  {% /section %}
+
+  {% /left-column %}
+
+  {% right-column class="sticky" %}
+  **Example request** {% class="example-heading" %}
+
+  {% tabs %}
+  {% tab label="REST" %}
+  ```sh
+  echo "My files: "
+  
+  curl "https://generativelanguage.googleapis.com/v1beta/files?key=$GEMINI_API_KEY"
+  ```
+
+  {% /tab %}
+
+  {% tab label="Python" %}
+  ```python
+  from google import genai
+  
+  client = genai.Client()
+  print("My files:")
+  for f in client.files.list():
+    print("  ", f.name)
+  ```
+
+  {% /tab %}
+
+  {% tab label="JavaScript" %}
+  ```javascript
+  // Make sure to include the following import:
+  // import {GoogleGenAI} from '@google/genai';
+  const ai = new GoogleGenAI({apiKey: process.env.GEMINI_API_KEY});
+  console.log('My files:');
+  // Using the pager style to list files
+  const pager = await ai.files.list({config: {pageSize: 10}});
+  let page = pager.page;
+  const names = [];
+  while (true) {
+    for (const f of page) {
+      console.log('  ', f.name);
+      names.push(f.name);
+    }
+    if (!pager.hasNextPage()) break;
+    page = await pager.nextPage();
+  }
+  ```
+
+  {% /tab %}
+
+  {% tab label="Go" %}
+  ```go
+  ctx := context.Background()
+  client, err := genai.NewClient(ctx, &genai.ClientConfig{
+      APIKey:  os.Getenv("GEMINI_API_KEY"),
+      Backend: genai.BackendGeminiAPI,
+  })
+  if err != nil {
+      log.Fatal(err)
+  }
+  fmt.Println("My files:")
+  page, err := client.Files.List(ctx, nil)
+  if err != nil {
+      log.Fatal(err)
+  }
+  for _, f := range page.Items {
+      fmt.Println("  ", f.Name)
+  }
+  ```
+
+  {% /tab %}
+
+  {% /tabs %}
+
+  {% /right-column %}
+
+{% /two-column-layout %}
+
+## Response  {% class="hide-from-toc" id="response" %}
+
+{% section class="api-ref-property-list" %}
+  **files**: [`File`](/api-reference/files/list-files#Resource:File) `array`
+
+  The list of [`File`](/api-reference/files/list-files#Resource:File)s.
+
+  {% hr /%}
+
+  **nextPageToken**: `string`
+
+  A token that can be sent as a `page_token` into a subsequent `ListFiles` call.
+
+{% /section %}
+
+## Resources  {% class="hide-from-toc" id="resources" %}
+
+### File  {% class="hide-from-toc" id="Resource:File" %}
+
+A file uploaded to the API.
+
+**Properties:**
+
+{% section class="api-ref-property-list" %}
+  {% details %}
+  {% summary %}
+  **metadata**: `Union type`
+
+  Metadata for the File.
+
+  {% /summary %}
+
+  Union field `metadata` can be only one of the following:
+
+  {% details %}
+  {% summary %}
+  **videoMetadata**: `VideoFileMetadata`
+
+  Output only. Metadata for a video.
+
+  {% /summary %}
+
+  **videoDuration**: `string`
+
+  Duration of the video.
+
+  {% /details %}
+
+  {% /details %}
+
+  {% hr /%}
+
+  **name**: `string`
+
+  Immutable. Identifier. The [`File`](/api-reference/files/list-files#Resource:File) resource name. The ID (name excluding the "files/" prefix) can contain up to 40 characters that are lowercase alphanumeric or dashes (-). The ID cannot start or end with a dash. If the name is empty on create, a unique name will be generated. Example: `files/123-456`
+
+  {% hr /%}
+
+  **displayName**: `string`
+
+  Optional. The human-readable display name for the [`File`](/api-reference/files/list-files#Resource:File). The display name must be no more than 512 characters in length, including spaces. Example: "Welcome Image"
+
+  {% hr /%}
+
+  **mimeType**: `string`
+
+  Output only. MIME type of the file.
+
+  {% hr /%}
+
+  **sizeBytes**: `string`
+
+  Output only. Size of the file in bytes.
+
+  {% hr /%}
+
+  **createTime**: `string`
+
+  Output only. The timestamp of when the [`File`](/api-reference/files/list-files#Resource:File) was created.
+
+  {% hr /%}
+
+  **updateTime**: `string`
+
+  Output only. The timestamp of when the [`File`](/api-reference/files/list-files#Resource:File) was last updated.
+
+  {% hr /%}
+
+  **expirationTime**: `string`
+
+  Output only. The timestamp of when the [`File`](/api-reference/files/list-files#Resource:File) will be deleted. Only set if the [`File`](/api-reference/files/list-files#Resource:File) is scheduled to expire.
+
+  {% hr /%}
+
+  **sha256Hash**: `string`
+
+  Output only. SHA-256 hash of the uploaded bytes.
+
+  {% hr /%}
+
+  **uri**: `string`
+
+  Output only. The uri of the [`File`](/api-reference/files/list-files#Resource:File).
+
+  {% hr /%}
+
+  **downloadUri**: `string`
+
+  Output only. The download uri of the [`File`](/api-reference/files/list-files#Resource:File).
+
+  {% hr /%}
+
+  {% details %}
+  {% summary %}
+  **state**: `string enum`
+
+  Output only. Processing state of the File.
+
+  {% /summary %}
+
+  Possible values:
+
+  - `STATE_UNSPECIFIED`: The default value. This value is used if the state is omitted.
+  - `PROCESSING`: File is being processed and cannot be used for inference yet.
+  - `ACTIVE`: File is processed and available for inference.
+  - `FAILED`: File failed processing.
+
+  {% /details %}
+
+  {% hr /%}
+
+  {% details %}
+  {% summary %}
+  **source**: `string enum`
+
+  Source of the File.
+
+  {% /summary %}
+
+  Possible values:
+
+  - `SOURCE_UNSPECIFIED`: Used if source is not specified.
+  - `UPLOADED`: Indicates the file is uploaded by the user.
+  - `GENERATED`: Indicates the file is generated by Google.
+  - `REGISTERED`: Indicates the file is a registered, i.e. a Google Cloud Storage file.
+
+  {% /details %}
+
+  {% hr /%}
+
+  **error**: [`Status`](/api-reference/files/list-files#Resource:Status)
+
+  Output only. Error status if File processing failed.
+
+{% /section %}
+
+## Data Models  {% class="hide-from-toc" id="data-models" %}
+
+### Status  {% class="hide-from-toc" id="Resource:Status" %}
+
+The [`Status`](/api-reference/files/list-files#Resource:Status) type defines a logical error model that is suitable for
+different programming environments, including REST APIs and RPC APIs. It is
+used by [gRPC](https://github.com/grpc). Each [`Status`](/api-reference/files/list-files#Resource:Status) message contains
+three pieces of data: error code, error message, and error details.
+
+You can find out more about this error model and how to work with it in the
+[API Design Guide](https://cloud.google.com/apis/design/errors).
+
+**Properties:**
+
+{% section class="api-ref-property-list" %}
+  **code**: `integer`
+
+  The status code, which should be an enum value of google.rpc.Code.
+
+  {% hr /%}
+
+  **message**: `string`
+
+  A developer-facing error message, which should be in English. Any user-facing error message should be localized and sent in the google.rpc.Status.details field, or localized by the client.
+
+  {% hr /%}
+
+  **details**: `object array`
+
+  A list of messages that carry the error details. There is a common set of message types for APIs to use.
+
+{% /section %}
+
+> ## AI Agent Context
+> - Full documentation index: https://aistudio.google.com/llms.txt
+> - Gemini Docs MCP server (consistent live info): https://gemini-api-docs-mcp.dev
+> - Coding agent skills & setup guide: https://aistudio.google.com/docs/coding-agents.md
+> - Step-by-step agent setup instructions: https://aistudio.google.com/docs/agent-setup-prompt.md
+
+# Deleting a file
+
+{% mark class="http-delete" %}{% icon name="close" /%}`DELETE`{% /mark %} `https://generativelanguage.googleapis.com/v1beta/files/{file}`
+
+Deletes the [`File`](/api-reference/files#Resource:File).
+
+{% two-column-layout %}
+  {% left-column %}
+## Parameters  {% class="hide-from-toc" id="parameters" %}
+
+  {% section class="api-ref-property-list" %}
+  **file**: {% mark %}required{% /mark %} `string`
+
+  The file ID. Forms the resource name `files/{file}`.
+
+  {% /section %}
+
+  {% /left-column %}
+
+  {% right-column class="sticky" %}
+  **Example request** {% class="example-heading" %}
+
+  {% tabs %}
+  {% tab label="REST" %}
+  ```sh
+  curl --request "DELETE" https://generativelanguage.googleapis.com/v1beta/files/$name?key=$GEMINI_API_KEY
+  ```
+
+  {% /tab %}
+
+  {% tab label="Python" %}
+  ```python
+  from google import genai
+  
+  client = genai.Client()
+  myfile = client.files.upload(file=media / "poem.txt")
+  
+  client.files.delete(name=myfile.name)
+  
+  try:
+    result = client.models.generate_content(
+        model="gemini-3.8-flash", contents=[myfile, "Describe this file."]
+    )
+    print(result)
+  except genai.errors.ClientError:
+    pass
+  ```
+
+  {% /tab %}
+
+  {% tab label="Go" %}
+  ```go
+  ctx := context.Background()
+  client, err := genai.NewClient(ctx, &genai.ClientConfig{
+      APIKey:  os.Getenv("GEMINI_API_KEY"),
+      Backend: genai.BackendGeminiAPI,
+  })
+  if err != nil {
+      log.Fatal(err)
+  }
+  myfile, err := client.Files.UploadFromPath(
+      ctx,
+      filepath.Join(getMedia(), "poem.txt"),
+      &genai.UploadFileConfig{
+          MIMEType: "text/plain",
+      },
+  )
+  if err != nil {
+      log.Fatal(err)
+  }
+  // Delete the file.
+  _, err = client.Files.Delete(ctx, myfile.Name, nil)
+  if err != nil {
+      log.Fatal(err)
+  }
+  // Attempt to use the deleted file.
+  parts := []*genai.Part{
+      genai.NewPartFromURI(myfile.URI, myfile.MIMEType),
+      genai.NewPartFromText("Describe this file."),
+  }
+  
+  contents := []*genai.Content{
+      genai.NewContentFromParts(parts, genai.RoleUser),
+  }
+  
+  _, err = client.Models.GenerateContent(ctx, "gemini-3.8-flash", contents, nil)
+  // Expect an error when using a deleted file.
+  if err != nil {
+      return nil
+  }
+  return fmt.Errorf("expected an error when using deleted file")
+  ```
+
+  {% /tab %}
+
+  {% /tabs %}
+
+  {% /right-column %}
+
+{% /two-column-layout %}
+
+## Response  {% class="hide-from-toc" id="response" %}
+
+{% section class="api-ref-property-list" /%}
+
+> ## AI Agent Context
+> - Full documentation index: https://aistudio.google.com/llms.txt
+> - Gemini Docs MCP server (consistent live info): https://gemini-api-docs-mcp.dev
+> - Coding agent skills & setup guide: https://aistudio.google.com/docs/coding-agents.md
+> - Step-by-step agent setup instructions: https://aistudio.google.com/docs/agent-setup-prompt.md
+
+# Registering files
+
+{% mark class="http-post" %}{% icon name="north_east" /%}`POST`{% /mark %} `https://generativelanguage.googleapis.com/v1beta/files:register`
+
+Registers a Google Cloud Storage files with FileService. The user is
+expected to provide Google Cloud Storage URIs and will receive a File
+resource for each URI in return. Note that the files are not copied, just
+registered with File API. If one file fails to register, the whole request
+fails.
+
+{% two-column-layout %}
+  {% left-column %}
+## Request Body  {% class="hide-from-toc" id="request-body" %}
+
+  {% section class="api-ref-property-list" %}
+  **uris**: {% mark %}required{% /mark %} `string array`
+
+  The Google Cloud Storage URIs to register. Example: `gs://bucket/object`.
+
+  {% /section %}
+
+  {% /left-column %}
+
+  {% right-column class="sticky" %}
+  **Example request** {% class="example-heading" %}
+
+  {% tabs %}
+  {% tab label="REST" %}
+  ```sh
+  curl -X POST "https://generativelanguage.googleapis.com/v1beta/files:register" \
+    -H "x-goog-api-key: $GEMINI_API_KEY" \
+    -H "Content-Type: application/json" \
+    -d '{
+    "uris": [
+      "string"
+    ]
+  }'
+  ```
+
+  {% /tab %}
+
+  {% /tabs %}
+
+  {% /right-column %}
+
+{% /two-column-layout %}
+
+{% two-column-layout %}
+  {% left-column %}
+## Response  {% class="hide-from-toc" id="response" %}
+
+  {% section class="api-ref-property-list" %}
+  **files**: [`File`](/api-reference/files/register-files#Resource:File) `array`
+
+  The registered files to be used when calling GenerateContent.
+
+  {% /section %}
+
+  {% /left-column %}
+
+  {% right-column class="sticky" %}
+  **Example response** {% class="example-heading" %}
+
+  ```json
+  {
+    "files": [
+      {
+        "videoMetadata": {
+          "videoDuration": "string"
+        },
+        "name": "string",
+        "displayName": "string",
+        "mimeType": "string",
+        "sizeBytes": "string",
+        "createTime": "string",
+        "updateTime": "string",
+        "expirationTime": "string",
+        "sha256Hash": "string",
+        "uri": "string",
+        "downloadUri": "string",
+        "state": "STATE_UNSPECIFIED",
+        "source": "SOURCE_UNSPECIFIED",
+        "error": {
+          "code": 0,
+          "message": "string",
+          "details": [
+            {}
+          ]
+        }
+      }
+    ]
+  }
+  ```
+
+  {% /right-column %}
+
+{% /two-column-layout %}
+
+## Resources  {% class="hide-from-toc" id="resources" %}
+
+### File  {% class="hide-from-toc" id="Resource:File" %}
+
+A file uploaded to the API.
+
+**Properties:**
+
+{% section class="api-ref-property-list" %}
+  {% details %}
+  {% summary %}
+  **metadata**: `Union type`
+
+  Metadata for the File.
+
+  {% /summary %}
+
+  Union field `metadata` can be only one of the following:
+
+  {% details %}
+  {% summary %}
+  **videoMetadata**: `VideoFileMetadata`
+
+  Output only. Metadata for a video.
+
+  {% /summary %}
+
+  **videoDuration**: `string`
+
+  Duration of the video.
+
+  {% /details %}
+
+  {% /details %}
+
+  {% hr /%}
+
+  **name**: `string`
+
+  Immutable. Identifier. The [`File`](/api-reference/files/register-files#Resource:File) resource name. The ID (name excluding the "files/" prefix) can contain up to 40 characters that are lowercase alphanumeric or dashes (-). The ID cannot start or end with a dash. If the name is empty on create, a unique name will be generated. Example: `files/123-456`
+
+  {% hr /%}
+
+  **displayName**: `string`
+
+  Optional. The human-readable display name for the [`File`](/api-reference/files/register-files#Resource:File). The display name must be no more than 512 characters in length, including spaces. Example: "Welcome Image"
+
+  {% hr /%}
+
+  **mimeType**: `string`
+
+  Output only. MIME type of the file.
+
+  {% hr /%}
+
+  **sizeBytes**: `string`
+
+  Output only. Size of the file in bytes.
+
+  {% hr /%}
+
+  **createTime**: `string`
+
+  Output only. The timestamp of when the [`File`](/api-reference/files/register-files#Resource:File) was created.
+
+  {% hr /%}
+
+  **updateTime**: `string`
+
+  Output only. The timestamp of when the [`File`](/api-reference/files/register-files#Resource:File) was last updated.
+
+  {% hr /%}
+
+  **expirationTime**: `string`
+
+  Output only. The timestamp of when the [`File`](/api-reference/files/register-files#Resource:File) will be deleted. Only set if the [`File`](/api-reference/files/register-files#Resource:File) is scheduled to expire.
+
+  {% hr /%}
+
+  **sha256Hash**: `string`
+
+  Output only. SHA-256 hash of the uploaded bytes.
+
+  {% hr /%}
+
+  **uri**: `string`
+
+  Output only. The uri of the [`File`](/api-reference/files/register-files#Resource:File).
+
+  {% hr /%}
+
+  **downloadUri**: `string`
+
+  Output only. The download uri of the [`File`](/api-reference/files/register-files#Resource:File).
+
+  {% hr /%}
+
+  {% details %}
+  {% summary %}
+  **state**: `string enum`
+
+  Output only. Processing state of the File.
+
+  {% /summary %}
+
+  Possible values:
+
+  - `STATE_UNSPECIFIED`: The default value. This value is used if the state is omitted.
+  - `PROCESSING`: File is being processed and cannot be used for inference yet.
+  - `ACTIVE`: File is processed and available for inference.
+  - `FAILED`: File failed processing.
+
+  {% /details %}
+
+  {% hr /%}
+
+  {% details %}
+  {% summary %}
+  **source**: `string enum`
+
+  Source of the File.
+
+  {% /summary %}
+
+  Possible values:
+
+  - `SOURCE_UNSPECIFIED`: Used if source is not specified.
+  - `UPLOADED`: Indicates the file is uploaded by the user.
+  - `GENERATED`: Indicates the file is generated by Google.
+  - `REGISTERED`: Indicates the file is a registered, i.e. a Google Cloud Storage file.
+
+  {% /details %}
+
+  {% hr /%}
+
+  **error**: [`Status`](/api-reference/files/register-files#Resource:Status)
+
+  Output only. Error status if File processing failed.
+
+{% /section %}
+
+## Data Models  {% class="hide-from-toc" id="data-models" %}
+
+### Status  {% class="hide-from-toc" id="Resource:Status" %}
+
+The [`Status`](/api-reference/files/register-files#Resource:Status) type defines a logical error model that is suitable for
+different programming environments, including REST APIs and RPC APIs. It is
+used by [gRPC](https://github.com/grpc). Each [`Status`](/api-reference/files/register-files#Resource:Status) message contains
+three pieces of data: error code, error message, and error details.
+
+You can find out more about this error model and how to work with it in the
+[API Design Guide](https://cloud.google.com/apis/design/errors).
+
+**Properties:**
+
+{% section class="api-ref-property-list" %}
+  **code**: `integer`
+
+  The status code, which should be an enum value of google.rpc.Code.
+
+  {% hr /%}
+
+  **message**: `string`
+
+  A developer-facing error message, which should be in English. Any user-facing error message should be localized and sent in the google.rpc.Status.details field, or localized by the client.
+
+  {% hr /%}
+
+  **details**: `object array`
+
+  A list of messages that carry the error details. There is a common set of message types for APIs to use.
+
+{% /section %}
+
+> ## AI Agent Context
+> - Full documentation index: https://aistudio.google.com/llms.txt
+> - Gemini Docs MCP server (consistent live info): https://gemini-api-docs-mcp.dev
+> - Coding agent skills & setup guide: https://aistudio.google.com/docs/coding-agents.md
+> - Step-by-step agent setup instructions: https://aistudio.google.com/docs/agent-setup-prompt.md
+
+# Creating a file
+
+{% mark class="http-post" %}{% icon name="north_east" /%}`POST`{% /mark %} `https://generativelanguage.googleapis.com/v1beta/files`
+
+Creates a [`File`](/api-reference/files/create-file#Resource:File).
+
+{% two-column-layout %}
+  {% left-column %}
+## Request Body  {% class="hide-from-toc" id="request-body" %}
+
+  {% section class="api-ref-property-list" %}
+  **file**: [`File`](/api-reference/files/create-file#Resource:File)
+
+  Optional. Metadata for the file to create.
+
+  {% /section %}
+
+  {% /left-column %}
+
+  {% right-column class="sticky" %}
+  **Example request** {% class="example-heading" %}
+
+  {% tabs %}
+  {% tab label="Image" %}
+  {% tabs %}
+  {% tab label="REST" %}
+  ```sh
+  MIME_TYPE=$(file -b --mime-type "${IMG_PATH_2}")
+  NUM_BYTES=$(wc -c < "${IMG_PATH_2}")
+  DISPLAY_NAME=TEXT
+  
+  tmp_header_file=upload-header.tmp
+  
+  # Initial resumable request defining metadata.
+  # The upload url is in the response headers dump them to a file.
+  curl "${BASE_URL}/upload/v1beta/files?key=${GEMINI_API_KEY}" \
+    -D upload-header.tmp \
+    -H "X-Goog-Upload-Protocol: resumable" \
+    -H "X-Goog-Upload-Command: start" \
+    -H "X-Goog-Upload-Header-Content-Length: ${NUM_BYTES}" \
+    -H "X-Goog-Upload-Header-Content-Type: ${MIME_TYPE}" \
+    -H "Content-Type: application/json" \
+    -d "{'file': {'display_name': '${DISPLAY_NAME}'}}" 2> /dev/null
+  
+  upload_url=$(grep -i "x-goog-upload-url: " "${tmp_header_file}" | cut -d" " -f2 | tr -d "\r")
+  rm "${tmp_header_file}"
+  
+  # Upload the actual bytes.
+  curl "${upload_url}" \
+    -H "Content-Length: ${NUM_BYTES}" \
+    -H "X-Goog-Upload-Offset: 0" \
+    -H "X-Goog-Upload-Command: upload, finalize" \
+    --data-binary "@${IMG_PATH_2}" 2> /dev/null > file_info.json
+  
+  file_uri=$(jq ".file.uri" file_info.json)
+  echo file_uri=$file_uri
+  
+  # Now generate content using that file
+  curl "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=$GEMINI_API_KEY" \
+      -H 'Content-Type: application/json' \
+      -X POST \
+      -d '{
+        "contents": [{
+          "parts":[
+            {"text": "Can you tell me about the instruments in this photo?"},
+            {"file_data":
+              {"mime_type": "image/jpeg",
+              "file_uri": '$file_uri'}
+          }]
+          }]
+         }' 2> /dev/null > response.json
+  
+  cat response.json
+  echo
+  
+  jq ".candidates[].content.parts[].text" response.json
+  ```
+
+  {% /tab %}
+
+  {% tab label="Python" %}
+  ```python
+  from google import genai
+  
+  client = genai.Client()
+  myfile = client.files.upload(file=media / "Cajun_instruments.jpg")
+  print(f"{myfile=}")
+  
+  result = client.models.generate_content(
+      model="gemini-3.8-flash",
+      contents=[
+          myfile,
+          "\n\n",
+          "Can you tell me about the instruments in this photo?",
+      ],
+  )
+  print(f"{result.text=}")
+  ```
+
+  {% /tab %}
+
+  {% tab label="JavaScript" %}
+  ```javascript
+  // Make sure to include the following import:
+  // import {GoogleGenAI} from '@google/genai';
+  const ai = new GoogleGenAI({apiKey: process.env.GEMINI_API_KEY});
+  const myfile = await ai.files.upload({
+    file: path.join(media, 'Cajun_instruments.jpg'),
+    config: {mimeType: 'image/jpeg'},
+  });
+  console.log('Uploaded file:', myfile);
+  
+  const result = await ai.models.generateContent({
+    model: 'gemini-3.8-flash',
+    contents: createUserContent([
+      createPartFromUri(myfile.uri, myfile.mimeType),
+      '\n\n',
+      'Can you tell me about the instruments in this photo?',
+    ]),
+  });
+  console.log('result.text=', result.text);
+  ```
+
+  {% /tab %}
+
+  {% tab label="Go" %}
+  ```go
+  ctx := context.Background()
+  client, err := genai.NewClient(ctx, &genai.ClientConfig{
+      APIKey:  os.Getenv("GEMINI_API_KEY"),
+      Backend: genai.BackendGeminiAPI,
+  })
+  if err != nil {
+      log.Fatal(err)
+  }
+  myfile, err := client.Files.UploadFromPath(
+      ctx,
+      filepath.Join(getMedia(), "Cajun_instruments.jpg"),
+      &genai.UploadFileConfig{
+          MIMEType: "image/jpeg",
+      },
+  )
+  if err != nil {
+      log.Fatal(err)
+  }
+  fmt.Printf("myfile=%+v\n", myfile)
+  
+  parts := []*genai.Part{
+      genai.NewPartFromURI(myfile.URI, myfile.MIMEType),
+      genai.NewPartFromText("\n\n"),
+      genai.NewPartFromText("Can you tell me about the instruments in this photo?"),
+  }
+  
+  contents := []*genai.Content{
+      genai.NewContentFromParts(parts, genai.RoleUser),
+  }
+  
+  response, err := client.Models.GenerateContent(ctx, "gemini-3.8-flash", contents, nil)
+  if err != nil {
+      log.Fatal(err)
+  }
+  text := response.Text()
+  fmt.Printf("result.text=%s\n", text)
+  ```
+
+  {% /tab %}
+
+  {% /tabs %}
+
+  {% /tab %}
+
+  {% tab label="Audio" %}
+  {% tabs %}
+  {% tab label="REST" %}
+  ```sh
+  MIME_TYPE=$(file -b --mime-type "${AUDIO_PATH}")
+  NUM_BYTES=$(wc -c < "${AUDIO_PATH}")
+  DISPLAY_NAME=AUDIO
+  
+  tmp_header_file=upload-header.tmp
+  
+  # Initial resumable request defining metadata.
+  # The upload url is in the response headers dump them to a file.
+  curl "${BASE_URL}/upload/v1beta/files?key=${GEMINI_API_KEY}" \
+    -D upload-header.tmp \
+    -H "X-Goog-Upload-Protocol: resumable" \
+    -H "X-Goog-Upload-Command: start" \
+    -H "X-Goog-Upload-Header-Content-Length: ${NUM_BYTES}" \
+    -H "X-Goog-Upload-Header-Content-Type: ${MIME_TYPE}" \
+    -H "Content-Type: application/json" \
+    -d "{'file': {'display_name': '${DISPLAY_NAME}'}}" 2> /dev/null
+  
+  upload_url=$(grep -i "x-goog-upload-url: " "${tmp_header_file}" | cut -d" " -f2 | tr -d "\r")
+  rm "${tmp_header_file}"
+  
+  # Upload the actual bytes.
+  curl "${upload_url}" \
+    -H "Content-Length: ${NUM_BYTES}" \
+    -H "X-Goog-Upload-Offset: 0" \
+    -H "X-Goog-Upload-Command: upload, finalize" \
+    --data-binary "@${AUDIO_PATH}" 2> /dev/null > file_info.json
+  
+  file_uri=$(jq ".file.uri" file_info.json)
+  echo file_uri=$file_uri
+  
+  # Now generate content using that file
+  curl "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=$GEMINI_API_KEY" \
+      -H 'Content-Type: application/json' \
+      -X POST \
+      -d '{
+        "contents": [{
+          "parts":[
+            {"text": "Describe this audio clip"},
+            {"file_data":{"mime_type": "audio/mp3", "file_uri": '$file_uri'}}]
+          }]
+         }' 2> /dev/null > response.json
+  
+  cat response.json
+  echo
+  
+  jq ".candidates[].content.parts[].text" response.json
+  ```
+
+  {% /tab %}
+
+  {% tab label="Python" %}
+  ```python
+  from google import genai
+  
+  client = genai.Client()
+  myfile = client.files.upload(file=media / "sample.mp3")
+  print(f"{myfile=}")
+  
+  result = client.models.generate_content(
+      model="gemini-3.8-flash", contents=[myfile, "Describe this audio clip"]
+  )
+  print(f"{result.text=}")
+  ```
+
+  {% /tab %}
+
+  {% tab label="JavaScript" %}
+  ```javascript
+  // Make sure to include the following import:
+  // import {GoogleGenAI} from '@google/genai';
+  const ai = new GoogleGenAI({apiKey: process.env.GEMINI_API_KEY});
+  const myfile = await ai.files.upload({
+    file: path.join(media, 'sample.mp3'),
+    config: {mimeType: 'audio/mpeg'},
+  });
+  console.log('Uploaded file:', myfile);
+  
+  const result = await ai.models.generateContent({
+    model: 'gemini-3.8-flash',
+    contents: createUserContent([
+      createPartFromUri(myfile.uri, myfile.mimeType),
+      'Describe this audio clip',
+    ]),
+  });
+  console.log('result.text=', result.text);
+  ```
+
+  {% /tab %}
+
+  {% tab label="Go" %}
+  ```go
+  ctx := context.Background()
+  client, err := genai.NewClient(ctx, &genai.ClientConfig{
+      APIKey:  os.Getenv("GEMINI_API_KEY"),
+      Backend: genai.BackendGeminiAPI,
+  })
+  if err != nil {
+      log.Fatal(err)
+  }
+  myfile, err := client.Files.UploadFromPath(
+      ctx,
+      filepath.Join(getMedia(), "sample.mp3"),
+      &genai.UploadFileConfig{
+          MIMEType: "audio/mpeg",
+      },
+  )
+  if err != nil {
+      log.Fatal(err)
+  }
+  fmt.Printf("myfile=%+v\n", myfile)
+  
+  parts := []*genai.Part{
+      genai.NewPartFromURI(myfile.URI, myfile.MIMEType),
+      genai.NewPartFromText("Describe this audio clip"),
+  }
+  
+  contents := []*genai.Content{
+      genai.NewContentFromParts(parts, genai.RoleUser),
+  }
+  
+  response, err := client.Models.GenerateContent(ctx, "gemini-3.8-flash", contents, nil)
+  if err != nil {
+      log.Fatal(err)
+  }
+  text := response.Text()
+  fmt.Printf("result.text=%s\n", text)
+  ```
+
+  {% /tab %}
+
+  {% /tabs %}
+
+  {% /tab %}
+
+  {% tab label="Text" %}
+  {% tabs %}
+  {% tab label="REST" %}
+  ```sh
+  MIME_TYPE=$(file -b --mime-type "${TEXT_PATH}")
+  NUM_BYTES=$(wc -c < "${TEXT_PATH}")
+  DISPLAY_NAME=TEXT
+  
+  tmp_header_file=upload-header.tmp
+  
+  # Initial resumable request defining metadata.
+  # The upload url is in the response headers dump them to a file.
+  curl "${BASE_URL}/upload/v1beta/files?key=${GEMINI_API_KEY}" \
+    -D upload-header.tmp \
+    -H "X-Goog-Upload-Protocol: resumable" \
+    -H "X-Goog-Upload-Command: start" \
+    -H "X-Goog-Upload-Header-Content-Length: ${NUM_BYTES}" \
+    -H "X-Goog-Upload-Header-Content-Type: ${MIME_TYPE}" \
+    -H "Content-Type: application/json" \
+    -d "{'file': {'display_name': '${DISPLAY_NAME}'}}" 2> /dev/null
+  
+  upload_url=$(grep -i "x-goog-upload-url: " "${tmp_header_file}" | cut -d" " -f2 | tr -d "\r")
+  rm "${tmp_header_file}"
+  
+  # Upload the actual bytes.
+  curl "${upload_url}" \
+    -H "Content-Length: ${NUM_BYTES}" \
+    -H "X-Goog-Upload-Offset: 0" \
+    -H "X-Goog-Upload-Command: upload, finalize" \
+    --data-binary "@${TEXT_PATH}" 2> /dev/null > file_info.json
+  
+  file_uri=$(jq ".file.uri" file_info.json)
+  echo file_uri=$file_uri
+  
+  # Now generate content using that file
+  curl "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=$GEMINI_API_KEY" \
+      -H 'Content-Type: application/json' \
+      -X POST \
+      -d '{
+        "contents": [{
+          "parts":[
+            {"text": "Can you add a few more lines to this poem?"},
+            {"file_data":{"mime_type": "text/plain", "file_uri": '$file_uri'}}]
+          }]
+         }' 2> /dev/null > response.json
+  
+  cat response.json
+  echo
+  
+  jq ".candidates[].content.parts[].text" response.json
+  
+  name=$(jq ".file.name" file_info.json)
+  # Get the file of interest to check state
+  curl https://generativelanguage.googleapis.com/v1beta/files/$name > file_info.json
+  # Print some information about the file you got
+  name=$(jq ".file.name" file_info.json)
+  echo name=$name
+  file_uri=$(jq ".file.uri" file_info.json)
+  echo file_uri=$file_uri
+  
+  curl --request "DELETE" https://generativelanguage.googleapis.com/v1beta/files/$name?key=$GEMINI_API_KEY
+  ```
+
+  {% /tab %}
+
+  {% tab label="Python" %}
+  ```python
+  from google import genai
+  
+  client = genai.Client()
+  myfile = client.files.upload(file=media / "poem.txt")
+  print(f"{myfile=}")
+  
+  result = client.models.generate_content(
+      model="gemini-3.8-flash",
+      contents=[myfile, "\n\n", "Can you add a few more lines to this poem?"],
+  )
+  print(f"{result.text=}")
+  ```
+
+  {% /tab %}
+
+  {% tab label="JavaScript" %}
+  ```javascript
+  // Make sure to include the following import:
+  // import {GoogleGenAI} from '@google/genai';
+  const ai = new GoogleGenAI({apiKey: process.env.GEMINI_API_KEY});
+  const myfile = await ai.files.upload({
+    file: path.join(media, 'poem.txt'),
+  });
+  console.log('Uploaded file:', myfile);
+  
+  const result = await ai.models.generateContent({
+    model: 'gemini-3.8-flash',
+    contents: createUserContent([
+      createPartFromUri(myfile.uri, myfile.mimeType),
+      '\n\n',
+      'Can you add a few more lines to this poem?',
+    ]),
+  });
+  console.log('result.text=', result.text);
+  ```
+
+  {% /tab %}
+
+  {% tab label="Go" %}
+  ```go
+  ctx := context.Background()
+  client, err := genai.NewClient(ctx, &genai.ClientConfig{
+      APIKey:  os.Getenv("GEMINI_API_KEY"),
+      Backend: genai.BackendGeminiAPI,
+  })
+  if err != nil {
+      log.Fatal(err)
+  }
+  
+  myfile, err := client.Files.UploadFromPath(
+      ctx,
+      filepath.Join(getMedia(), "poem.txt"),
+      &genai.UploadFileConfig{
+          MIMEType: "text/plain",
+      },
+  )
+  if err != nil {
+      log.Fatal(err)
+  }
+  fmt.Printf("myfile=%+v\n", myfile)
+  
+  parts := []*genai.Part{
+      genai.NewPartFromURI(myfile.URI, myfile.MIMEType),
+      genai.NewPartFromText("\n\n"),
+      genai.NewPartFromText("Can you add a few more lines to this poem?"),
+  }
+  
+  contents := []*genai.Content{
+      genai.NewContentFromParts(parts, genai.RoleUser),
+  }
+  
+  response, err := client.Models.GenerateContent(ctx, "gemini-3.8-flash", contents, nil)
+  if err != nil {
+      log.Fatal(err)
+  }
+  text := response.Text()
+  fmt.Printf("result.text=%s\n", text)
+  ```
+
+  {% /tab %}
+
+  {% /tabs %}
+
+  {% /tab %}
+
+  {% tab label="Video" %}
+  {% tabs %}
+  {% tab label="REST" %}
+  ```sh
+  MIME_TYPE=$(file -b --mime-type "${VIDEO_PATH}")
+  NUM_BYTES=$(wc -c < "${VIDEO_PATH}")
+  DISPLAY_NAME=VIDEO_PATH
+  
+  # Initial resumable request defining metadata.
+  # The upload url is in the response headers dump them to a file.
+  curl "${BASE_URL}/upload/v1beta/files?key=${GEMINI_API_KEY}" \
+    -D upload-header.tmp \
+    -H "X-Goog-Upload-Protocol: resumable" \
+    -H "X-Goog-Upload-Command: start" \
+    -H "X-Goog-Upload-Header-Content-Length: ${NUM_BYTES}" \
+    -H "X-Goog-Upload-Header-Content-Type: ${MIME_TYPE}" \
+    -H "Content-Type: application/json" \
+    -d "{'file': {'display_name': '${DISPLAY_NAME}'}}" 2> /dev/null
+  
+  upload_url=$(grep -i "x-goog-upload-url: " "${tmp_header_file}" | cut -d" " -f2 | tr -d "\r")
+  rm "${tmp_header_file}"
+  
+  # Upload the actual bytes.
+  curl "${upload_url}" \
+    -H "Content-Length: ${NUM_BYTES}" \
+    -H "X-Goog-Upload-Offset: 0" \
+    -H "X-Goog-Upload-Command: upload, finalize" \
+    --data-binary "@${VIDEO_PATH}" 2> /dev/null > file_info.json
+  
+  file_uri=$(jq ".file.uri" file_info.json)
+  echo file_uri=$file_uri
+  
+  state=$(jq ".file.state" file_info.json)
+  echo state=$state
+  
+  # Ensure the state of the video is 'ACTIVE'
+  while [[ "($state)" = *"PROCESSING"* ]];
+  do
+    echo "Processing video..."
+    sleep 5
+    # Get the file of interest to check state
+    curl https://generativelanguage.googleapis.com/v1beta/files/$name > file_info.json
+    state=$(jq ".file.state" file_info.json)
+  done
+  
+  # Now generate content using that file
+  curl "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=$GEMINI_API_KEY" \
+      -H 'Content-Type: application/json' \
+      -X POST \
+      -d '{
+        "contents": [{
+          "parts":[
+            {"text": "Describe this video clip"},
+            {"file_data":{"mime_type": "video/mp4", "file_uri": '$file_uri'}}]
+          }]
+         }' 2> /dev/null > response.json
+  
+  cat response.json
+  echo
+  
+  jq ".candidates[].content.parts[].text" response.json
+  ```
+
+  {% /tab %}
+
+  {% tab label="Python" %}
+  ```python
+  from google import genai
+  import time
+  
+  client = genai.Client()
+  # Video clip (CC BY 3.0) from https://peach.blender.org/download/
+  myfile = client.files.upload(file=media / "Big_Buck_Bunny.mp4")
+  print(f"{myfile=}")
+  
+  # Poll until the video file is completely processed (state becomes ACTIVE).
+  while not myfile.state or myfile.state.name != "ACTIVE":
+    print("Processing video...")
+    print("File state:", myfile.state)
+    time.sleep(5)
+    myfile = client.files.get(name=myfile.name)
+  
+  result = client.models.generate_content(
+      model="gemini-3.8-flash", contents=[myfile, "Describe this video clip"]
+  )
+  print(f"{result.text=}")
+  ```
+
+  {% /tab %}
+
+  {% tab label="JavaScript" %}
+  ```javascript
+  // Make sure to include the following import:
+  // import {GoogleGenAI} from '@google/genai';
+  const ai = new GoogleGenAI({apiKey: process.env.GEMINI_API_KEY});
+  let myfile = await ai.files.upload({
+    file: path.join(media, 'Big_Buck_Bunny.mp4'),
+    config: {mimeType: 'video/mp4'},
+  });
+  console.log('Uploaded video file:', myfile);
+  
+  // Poll until the video file is completely processed (state becomes ACTIVE).
+  while (!myfile.state || myfile.state.toString() !== 'ACTIVE') {
+    console.log('Processing video...');
+    console.log('File state: ', myfile.state);
+    await sleep(5000);
+    myfile = await ai.files.get({name: myfile.name});
+  }
+  
+  const result = await ai.models.generateContent({
+    model: 'gemini-3.8-flash',
+    contents: createUserContent([
+      createPartFromUri(myfile.uri, myfile.mimeType),
+      'Describe this video clip',
+    ]),
+  });
+  console.log('result.text=', result.text);
+  ```
+
+  {% /tab %}
+
+  {% tab label="Go" %}
+  ```go
+  ctx := context.Background()
+  client, err := genai.NewClient(ctx, &genai.ClientConfig{
+      APIKey:  os.Getenv("GEMINI_API_KEY"),
+      Backend: genai.BackendGeminiAPI,
+  })
+  if err != nil {
+      log.Fatal(err)
+  }
+  myfile, err := client.Files.UploadFromPath(
+      ctx,
+      filepath.Join(getMedia(), "Big_Buck_Bunny.mp4"),
+      &genai.UploadFileConfig{
+          MIMEType: "video/mp4",
+      },
+  )
+  if err != nil {
+      log.Fatal(err)
+  }
+  fmt.Printf("myfile=%+v\n", myfile)
+  
+  // Poll until the video file is completely processed (state becomes ACTIVE).
+  for myfile.State == genai.FileStateUnspecified || myfile.State != genai.FileStateActive {
+      fmt.Println("Processing video...")
+      fmt.Println("File state:", myfile.State)
+      time.Sleep(5 * time.Second)
+  
+      myfile, err = client.Files.Get(ctx, myfile.Name, nil)
+      if err != nil {
+          log.Fatal(err)
+      }
+  }
+  
+  parts := []*genai.Part{
+      genai.NewPartFromURI(myfile.URI, myfile.MIMEType),
+      genai.NewPartFromText("Describe this video clip"),
+  }
+  
+  contents := []*genai.Content{
+      genai.NewContentFromParts(parts, genai.RoleUser),
+  }
+  
+  response, err := client.Models.GenerateContent(ctx, "gemini-3.8-flash", contents, nil)
+  if err != nil {
+      log.Fatal(err)
+  }
+  text := response.Text()
+  fmt.Printf("result.text=%s\n", text)
+  ```
+
+  {% /tab %}
+
+  {% /tabs %}
+
+  {% /tab %}
+
+  {% tab label="Pdf" %}
+  {% tabs %}
+  {% tab label="Python" %}
+  ```python
+  from google import genai
+  
+  client = genai.Client()
+  sample_pdf = client.files.upload(file=media / "test.pdf")
+  response = client.models.generate_content(
+      model="gemini-3.8-flash",
+      contents=["Give me a summary of this pdf file.", sample_pdf],
+  )
+  print(response.text)
+  ```
+
+  {% /tab %}
+
+  {% tab label="Go" %}
+  ```go
+  ctx := context.Background()
+  client, err := genai.NewClient(ctx, &genai.ClientConfig{
+      APIKey:  os.Getenv("GEMINI_API_KEY"),
+      Backend: genai.BackendGeminiAPI,
+  })
+  if err != nil {
+      log.Fatal(err)
+  }
+  samplePdf, err := client.Files.UploadFromPath(
+      ctx,
+      filepath.Join(getMedia(), "test.pdf"),
+      &genai.UploadFileConfig{
+          MIMEType: "application/pdf",
+      },
+  )
+  if err != nil {
+      log.Fatal(err)
+  }
+  
+  parts := []*genai.Part{
+      genai.NewPartFromText("Give me a summary of this pdf file."),
+      genai.NewPartFromURI(samplePdf.URI, samplePdf.MIMEType),
+  }
+  
+  contents := []*genai.Content{
+      genai.NewContentFromParts(parts, genai.RoleUser),
+  }
+  
+  response, err := client.Models.GenerateContent(ctx, "gemini-3.8-flash", contents, nil)
+  if err != nil {
+      log.Fatal(err)
+  }
+  text := response.Text()
+  fmt.Println(text)
+  ```
+
+  {% /tab %}
+
+  {% /tabs %}
+
+  {% /tab %}
+
+  {% /tabs %}
+
+  {% /right-column %}
+
+{% /two-column-layout %}
+
+## Response  {% class="hide-from-toc" id="response" %}
+
+{% section class="api-ref-property-list" %}
+  **file**: [`File`](/api-reference/files/create-file#Resource:File)
+
+  Metadata for the created file.
+
+{% /section %}
+
+## Resources  {% class="hide-from-toc" id="resources" %}
+
+### File  {% class="hide-from-toc" id="Resource:File" %}
+
+A file uploaded to the API.
+
+**Properties:**
+
+{% section class="api-ref-property-list" %}
+  {% details %}
+  {% summary %}
+  **metadata**: `Union type`
+
+  Metadata for the File.
+
+  {% /summary %}
+
+  Union field `metadata` can be only one of the following:
+
+  {% details %}
+  {% summary %}
+  **videoMetadata**: `VideoFileMetadata`
+
+  Output only. Metadata for a video.
+
+  {% /summary %}
+
+  **videoDuration**: `string`
+
+  Duration of the video.
+
+  {% /details %}
+
+  {% /details %}
+
+  {% hr /%}
+
+  **name**: `string`
+
+  Immutable. Identifier. The [`File`](/api-reference/files/create-file#Resource:File) resource name. The ID (name excluding the "files/" prefix) can contain up to 40 characters that are lowercase alphanumeric or dashes (-). The ID cannot start or end with a dash. If the name is empty on create, a unique name will be generated. Example: `files/123-456`
+
+  {% hr /%}
+
+  **displayName**: `string`
+
+  Optional. The human-readable display name for the [`File`](/api-reference/files/create-file#Resource:File). The display name must be no more than 512 characters in length, including spaces. Example: "Welcome Image"
+
+  {% hr /%}
+
+  **mimeType**: `string`
+
+  Output only. MIME type of the file.
+
+  {% hr /%}
+
+  **sizeBytes**: `string`
+
+  Output only. Size of the file in bytes.
+
+  {% hr /%}
+
+  **createTime**: `string`
+
+  Output only. The timestamp of when the [`File`](/api-reference/files/create-file#Resource:File) was created.
+
+  {% hr /%}
+
+  **updateTime**: `string`
+
+  Output only. The timestamp of when the [`File`](/api-reference/files/create-file#Resource:File) was last updated.
+
+  {% hr /%}
+
+  **expirationTime**: `string`
+
+  Output only. The timestamp of when the [`File`](/api-reference/files/create-file#Resource:File) will be deleted. Only set if the [`File`](/api-reference/files/create-file#Resource:File) is scheduled to expire.
+
+  {% hr /%}
+
+  **sha256Hash**: `string`
+
+  Output only. SHA-256 hash of the uploaded bytes.
+
+  {% hr /%}
+
+  **uri**: `string`
+
+  Output only. The uri of the [`File`](/api-reference/files/create-file#Resource:File).
+
+  {% hr /%}
+
+  **downloadUri**: `string`
+
+  Output only. The download uri of the [`File`](/api-reference/files/create-file#Resource:File).
+
+  {% hr /%}
+
+  {% details %}
+  {% summary %}
+  **state**: `string enum`
+
+  Output only. Processing state of the File.
+
+  {% /summary %}
+
+  Possible values:
+
+  - `STATE_UNSPECIFIED`: The default value. This value is used if the state is omitted.
+  - `PROCESSING`: File is being processed and cannot be used for inference yet.
+  - `ACTIVE`: File is processed and available for inference.
+  - `FAILED`: File failed processing.
+
+  {% /details %}
+
+  {% hr /%}
+
+  {% details %}
+  {% summary %}
+  **source**: `string enum`
+
+  Source of the File.
+
+  {% /summary %}
+
+  Possible values:
+
+  - `SOURCE_UNSPECIFIED`: Used if source is not specified.
+  - `UPLOADED`: Indicates the file is uploaded by the user.
+  - `GENERATED`: Indicates the file is generated by Google.
+  - `REGISTERED`: Indicates the file is a registered, i.e. a Google Cloud Storage file.
+
+  {% /details %}
+
+  {% hr /%}
+
+  **error**: [`Status`](/api-reference/files/create-file#Resource:Status)
+
+  Output only. Error status if File processing failed.
+
+{% /section %}
+
+## Data Models  {% class="hide-from-toc" id="data-models" %}
+
+### Status  {% class="hide-from-toc" id="Resource:Status" %}
+
+The [`Status`](/api-reference/files/create-file#Resource:Status) type defines a logical error model that is suitable for
+different programming environments, including REST APIs and RPC APIs. It is
+used by [gRPC](https://github.com/grpc). Each [`Status`](/api-reference/files/create-file#Resource:Status) message contains
+three pieces of data: error code, error message, and error details.
+
+You can find out more about this error model and how to work with it in the
+[API Design Guide](https://cloud.google.com/apis/design/errors).
+
+**Properties:**
+
+{% section class="api-ref-property-list" %}
+  **code**: `integer`
+
+  The status code, which should be an enum value of google.rpc.Code.
+
+  {% hr /%}
+
+  **message**: `string`
+
+  A developer-facing error message, which should be in English. Any user-facing error message should be localized and sent in the google.rpc.Status.details field, or localized by the client.
+
+  {% hr /%}
+
+  **details**: `object array`
+
+  A list of messages that carry the error details. There is a common set of message types for APIs to use.
+
+{% /section %}
+
+> ## AI Agent Context
+> - Full documentation index: https://aistudio.google.com/llms.txt
+> - Gemini Docs MCP server (consistent live info): https://gemini-api-docs-mcp.dev
+> - Coding agent skills & setup guide: https://aistudio.google.com/docs/coding-agents.md
+> - Step-by-step agent setup instructions: https://aistudio.google.com/docs/agent-setup-prompt.md
+
+# File Search Stores
+
+The File Search API provides a hosted question answering service for building Retrieval Augmented Generation (RAG) systems using Google's infrastructure.
+
+## Methods  {% id="methods" %}
+
+{% table %}
+  * Method
+  * HTTP request
+
+  ---
+
+  * [Creating a file search store](/api-reference/file-search/file-search-stores/create-file-search-store)
+  *     {% mark class="http-post" %}{% icon name="north_east" /%}`POST`{% /mark %} `/v1beta/fileSearchStores`
+
+    Creates an empty [`FileSearchStore`](/api-reference/file-search/file-search-stores#Resource:FileSearchStore).
+
+
+  ---
+
+  * [Deleting a file search store](/api-reference/file-search/file-search-stores/delete-file-search-store)
+  *     {% mark class="http-delete" %}{% icon name="close" /%}`DELETE`{% /mark %} `/v1beta/fileSearchStores/{fileSearchStore}`
+
+    Deletes a [`FileSearchStore`](/api-reference/file-search/file-search-stores#Resource:FileSearchStore).
+
+
+  ---
+
+  * [Getting a file search store](/api-reference/file-search/file-search-stores/get-file-search-store)
+  *     {% mark class="http-get" %}{% icon name="south_west" /%}`GET`{% /mark %} `/v1beta/fileSearchStores/{fileSearchStore}`
+
+    Gets information about a specific [`FileSearchStore`](/api-reference/file-search/file-search-stores#Resource:FileSearchStore).
+
+
+  ---
+
+  * [Listing file search stores](/api-reference/file-search/file-search-stores/list-file-search-stores)
+  *     {% mark class="http-get" %}{% icon name="south_west" /%}`GET`{% /mark %} `/v1beta/fileSearchStores`
+
+    Lists all `FileSearchStores` owned by the user.
+
+
+  ---
+
+  * [Importing a file](/api-reference/file-search/file-search-stores/import-file)
+  *     {% mark class="http-post" %}{% icon name="north_east" /%}`POST`{% /mark %} `/v1beta/fileSearchStores/{fileSearchStore}:importFile`
+
+    Imports a `File` from File Service to a [`FileSearchStore`](/api-reference/file-search/file-search-stores#Resource:FileSearchStore).
+
+
+  ---
+
+  * [Getting an operation](/api-reference/file-search/file-search-stores/get-file-search-store-operation)
+  *     {% mark class="http-get" %}{% icon name="south_west" /%}`GET`{% /mark %} `/v1beta/fileSearchStores/{fileSearchStore}/operations/{operation}`
+
+    Gets the latest state of a long-running operation.
+
+
+  ---
+
+  * [Getting an upload operation](/api-reference/file-search/file-search-stores/get-file-search-store-upload-operation)
+  *     {% mark class="http-get" %}{% icon name="south_west" /%}`GET`{% /mark %} `/v1beta/fileSearchStores/{fileSearchStoresId}/upload/operations/{operationsId}`
+
+    Gets the latest state of a long-running operation.
+
+
+  ---
+
+  * [Uploading to a file search store](/api-reference/file-search/file-search-stores/upload-to-file-search-store)
+  *     {% mark class="http-post" %}{% icon name="north_east" /%}`POST`{% /mark %} `/v1beta/fileSearchStores/{fileSearchStore}:uploadToFileSearchStore`
+
+    Uploads data to a FileSearchStore, preprocesses and chunks before storing it in a FileSearchStore Document.
+
+{% /table %}
+
+## Resources  {% id="resources" %}
+
+### FileSearchStore  {% id="Resource:FileSearchStore" %}
+
+A [`FileSearchStore`](/api-reference/file-search/file-search-stores#Resource:FileSearchStore) is a collection of `Document`s.
+
+**Properties:**
+
+{% section class="api-ref-property-list" %}
+  **name**: `string`
+
+  Output only. Immutable. Identifier. The [`FileSearchStore`](/api-reference/file-search/file-search-stores#Resource:FileSearchStore) resource name. It is an ID (name excluding the "fileSearchStores/" prefix) that can contain up to 40 characters that are lowercase alphanumeric or dashes (-). It is output only. The unique name will be derived from `display_name` along with a 12 character random suffix. Example: `fileSearchStores/my-awesome-file-search-store-123a456b789c` If `display_name` is not provided, the name will be randomly generated.
+
+  {% hr /%}
+
+  **displayName**: `string`
+
+  Optional. The human-readable display name for the [`FileSearchStore`](/api-reference/file-search/file-search-stores#Resource:FileSearchStore). The display name must be no more than 512 characters in length, including spaces. Example: "Docs on Semantic Retriever"
+
+  {% hr /%}
+
+  **createTime**: `string`
+
+  Output only. The Timestamp of when the [`FileSearchStore`](/api-reference/file-search/file-search-stores#Resource:FileSearchStore) was created.
+
+  {% hr /%}
+
+  **updateTime**: `string`
+
+  Output only. The Timestamp of when the [`FileSearchStore`](/api-reference/file-search/file-search-stores#Resource:FileSearchStore) was last updated.
+
+  {% hr /%}
+
+  **activeDocumentsCount**: `string`
+
+  Output only. The number of documents in the [`FileSearchStore`](/api-reference/file-search/file-search-stores#Resource:FileSearchStore) that are active and ready for retrieval.
+
+  {% hr /%}
+
+  **pendingDocumentsCount**: `string`
+
+  Output only. The number of documents in the [`FileSearchStore`](/api-reference/file-search/file-search-stores#Resource:FileSearchStore) that are being processed.
+
+  {% hr /%}
+
+  **failedDocumentsCount**: `string`
+
+  Output only. The number of documents in the [`FileSearchStore`](/api-reference/file-search/file-search-stores#Resource:FileSearchStore) that have failed processing.
+
+  {% hr /%}
+
+  **sizeBytes**: `string`
+
+  Output only. The size of raw bytes ingested into the [`FileSearchStore`](/api-reference/file-search/file-search-stores#Resource:FileSearchStore). This is the total size of all the documents in the [`FileSearchStore`](/api-reference/file-search/file-search-stores#Resource:FileSearchStore).
+
+  {% hr /%}
+
+  **embeddingModel**: `string`
+
+  Optional. The embedding model to use for the [`FileSearchStore`](/api-reference/file-search/file-search-stores#Resource:FileSearchStore). The model's resource name. This serves as an ID for the Model to use. Format: `models/{model}`. If not specified, the default embedding model will be used.
+
+{% /section %}
+

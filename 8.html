@@ -1,0 +1,4918 @@
+> ## AI Agent Context
+> - Full documentation index: https://aistudio.google.com/llms.txt
+> - Gemini Docs MCP server (consistent live info): https://gemini-api-docs-mcp.dev
+> - Coding agent skills & setup guide: https://aistudio.google.com/docs/coding-agents.md
+> - Step-by-step agent setup instructions: https://aistudio.google.com/docs/agent-setup-prompt.md
+
+# Gemini Robotics ER
+
+{% callout type="note" %}
+  The Gemini Robotics ER model is in preview.
+
+{% /callout %}
+
+Gemini Robotics ER (embodied reasoning) models are vision-language models
+(VLMs) that let robots perceive and interact with the physical world. They
+interpret visual data, perform spatial and temporal reasoning, plan multi-step
+tasks, and orchestrate robots and tools.
+
+## Models  {% id="models" %}
+
+The Gemini Robotics ER 2 model is the latest model in Gemini Robotics.
+It is our updated reasoning model that enables robots to understand their
+environments precisely. It specializes in embodied reasoning capabilities, such
+as agentic orchestration of robots (e.g. using VLAs), robot video understanding
+including progress understanding and success detection, instrument reading,
+pointing, and spatial reasoning.
+
+The Gemini Robotics ER 2 model introduces two model endpoints:
+
+*   **`gemini-robotics-er-2-preview`**: The standard ER 2 model. Builds on
+    Gemini 3.5 Flash with improved spatial reasoning, video moment finding,
+    video progress classification, multi-robot orchestration, and multi-step
+    tool use.
+*   **`gemini-robotics-er-2-streaming-preview`**: Optimized for real-time
+    streaming using the [Live API](/docs/live-api/get-started-sdk). Use this
+    model for low-latency robot agents that process continuous audio and video
+    input.
+
+Gemini Robotics ER 1.6 was
+[deprecated on August 31, 2026](/docs/deprecations#robotics-models). If you are
+still using Gemini Robotics ER 1.6, upgrade to Gemini Robotics ER 2 by replacing
+`model="gemini-robotics-er-1.6-preview"` with
+`model="gemini-robotics-er-2-preview"` or
+`model="gemini-robotics-er-2-streaming-preview"` in your API calls.
+
+{% button href="https://aistudio.google.com/prompts/new_chat?model=gemini-robotics-er-2-preview" variant="ais" %}Try Gemini Robotics ER 2 in Google AI Studio{% /button %}
+
+## Robotics capabilities  {% id="capabilities" %}
+
+Gemini Robotics ER supports a range of embodied reasoning capabilities.
+Select a capability to learn more:
+
+{% table %}
+  * Capability
+  * Description
+  * Guide
+
+  ---
+
+  * Spatial reasoning
+  * Point to objects, track them in video, detect with bounding boxes, plan trajectories.
+  * [Spatial reasoning](/docs/robotics-spatial)
+
+  ---
+
+  * Agentic vision
+  * Use code execution to enhance other capabilities by leveraging image manipulation tools.
+  * [Agentic vision](/docs/robotics-agentic)
+
+  ---
+
+  * Task orchestration
+  * Combine spatial reasoning with custom robot APIs to complete long-horizon tasks.
+  * [Task orchestration](/docs/robotics-orchestration)
+
+  ---
+
+  * Streaming (Gemini Robotics ER 2 Streaming endpoint only)
+  * Bidirectional streaming for real-time robot agents with low-latency function calling.
+  * [Streaming for robotics](/docs/robotics-streaming)
+
+  ---
+
+  * Video progress (Gemini Robotics ER 2 only)
+  * Moment finding and progress classification from continuous video feeds.
+  * [Video understanding](/docs/robotics-video-progress)
+{% /table %}
+
+## Before you begin  {% id="before-you-begin" %}
+
+The Gemini Robotics ER models are available through the **Gemini Developer
+API**. To get started, create a [Gemini API key](/docs/api-key) from
+[Google AI Studio](https://aistudio.google.com/apikey) or the
+[Google Cloud console](/docs/api-key#cloud-console), and
+[set up your environment](/docs/api-key#setup-environment).
+
+For details on key types, security, and how to configure your key in Python,
+JavaScript, and other languages, see [Using Gemini API keys](/docs/api-key).
+
+{% callout type="note" %}
+  Cloud Storage URIs (`gs://`) are not directly accessible through the Gemini
+  Developer API. Load your images locally or use the [Files API](/docs/files).
+
+{% /callout %}
+
+## Getting started  {% id="getting-started" %}
+
+The following example finds objects in an image and returns their normalized 2D
+coordinates and labels. You can pass this output directly to a robotics API or a
+VLA model to generate robot actions.
+
+{% tabs %}
+  {% tab filename="robotics_overview.py" label="Python" %}
+  ```python
+  from google import genai
+  
+  PROMPT = """
+            Point to no more than 10 items in the image. The label returned
+            should be an identifying name for the object detected.
+            The answer should follow the json format: [{"point": <point>,
+            "label": <label1>}, ...]. The points are in [y, x] format
+            normalized to 0-1000.
+          """
+  client = genai.Client()
+  
+  uploaded_file = client.files.upload(file="my-image.png")
+  
+  image_response = client.interactions.create(
+      model="gemini-robotics-er-2-preview",
+      input=[
+          {
+              "type": "image",
+              "uri": uploaded_file.uri,
+              "mime_type": uploaded_file.mime_type
+          },
+          {"type": "text", "text": PROMPT}
+      ],
+      generation_config={"thinking_level": "high"},
+  )
+  
+  print(image_response.output_text)
+  ```
+
+  {% /tab %}
+
+  {% tab label="JavaScript" %}
+  ```javascript
+  import { GoogleGenAI } from "@google/genai";
+  
+  const PROMPT = `
+    Point to no more than 10 items in the image. The label returned
+    should be an identifying name for the object detected.
+    The answer should follow the json format: [{"point": <point>,
+    "label": <label1>}, ...]. The points are in [y, x] format
+    normalized to 0-1000.
+  `;
+  const client = new GoogleGenAI();
+  
+  const uploadedFile = await client.files.upload({ file: "my-image.png" });
+  
+  const imageResponse = await client.interactions.create({
+    model: "gemini-robotics-er-2-preview",
+    input: [
+      {
+        type: "image",
+        uri: uploadedFile.uri,
+        mime_type: uploadedFile.mimeType,
+      },
+      { type: "text", text: PROMPT },
+    ],
+    generation_config: { thinking_level: "high" },
+  });
+  
+  console.log(imageResponse.output_text);
+  ```
+
+  {% /tab %}
+
+  {% tab label="Java" %}
+  ```java
+  import com.google.genai.Client;
+  import com.google.genai.gaos.models.interactions.Content;
+  import com.google.genai.gaos.models.interactions.CreateModelInteraction;
+  import com.google.genai.gaos.models.interactions.GenerationConfig;
+  import com.google.genai.gaos.models.interactions.ImageContent;
+  import com.google.genai.gaos.models.interactions.ImageContentMimeType;
+  import com.google.genai.gaos.models.interactions.Interaction;
+  import com.google.genai.gaos.models.interactions.InteractionsInput;
+  import com.google.genai.gaos.models.interactions.Model;
+  import com.google.genai.gaos.models.interactions.TextContent;
+  import com.google.genai.gaos.models.interactions.ThinkingLevel;
+  import com.google.genai.gaos.models.operations.CreateInteractionRequestBody;
+  import com.google.genai.types.File;
+  import com.google.genai.types.UploadFileConfig;
+  import java.util.List;
+  
+  Client client = new Client();
+  
+  String prompt =
+      "Point to no more than 10 items in the image. The label returned "
+          + "should be an identifying name for the object detected. "
+          + "The answer should follow the json format: [{\"point\": <point>, "
+          + "\"label\": <label1>}, ...]. The points are in [y, x] format "
+          + "normalized to 0-1000.";
+  
+  File uploadedFile =
+      client.files.upload(
+          new java.io.File("my-image.png"),
+          UploadFileConfig.builder().mimeType("image/png").build());
+  
+  Content imageContent =
+      ImageContent.builder()
+          .uri(uploadedFile.uri().orElse(""))
+          .mimeType(ImageContentMimeType.of(uploadedFile.mimeType().orElse("image/png")))
+          .build();
+  Content textContent = TextContent.builder().text(prompt).build();
+  
+  CreateModelInteraction params =
+      CreateModelInteraction.builder()
+          .model(Model.of("gemini-robotics-er-2-preview"))
+          .input(InteractionsInput.ofContent(List.of(imageContent, textContent)))
+          .generationConfig(
+              GenerationConfig.builder().thinkingLevel(ThinkingLevel.HIGH).build())
+          .build();
+  
+  Interaction imageResponse =
+      client.interactions.create(CreateInteractionRequestBody.of(params)).interaction().get();
+  
+  System.out.println(imageResponse.outputText().orElse(""));
+  ```
+
+  {% /tab %}
+
+  {% tab label="Go" %}
+  ```go
+  package main
+  
+  import (
+      "context"
+      "fmt"
+      "log"
+  
+      "google.golang.org/genai"
+      "google.golang.org/genai/interactions/models/interactions"
+      "google.golang.org/genai/interactions/models/operations"
+  )
+  
+  func main() {
+      ctx := context.Background()
+      client, err := genai.NewClient(ctx, nil)
+      if err != nil {
+          log.Fatal(err)
+      }
+  
+      prompt := `Point to no more than 10 items in the image. The label returned
+  should be an identifying name for the object detected.
+  The answer should follow the json format: [{"point": <point>,
+  "label": <label1>}, ...]. The points are in [y, x] format
+  normalized to 0-1000.`
+  
+      uploadedFile, err := client.Files.UploadFromPath(ctx, "my-image.png", &genai.UploadFileConfig{
+          MIMEType: "image/png",
+      })
+      if err != nil {
+          log.Fatal(err)
+      }
+  
+      res, err := client.Interactions.Create(ctx, operations.CreateInteractionRequest{
+          Body: operations.NewCreateInteractionRequestBody(interactions.CreateModelInteraction{
+              Model: interactions.Model("gemini-robotics-er-2-preview"),
+              Input: interactions.NewInteractionsInput([]interactions.Content{
+                  interactions.NewContent(interactions.ImageContent{
+                      URI:      genai.Ptr(uploadedFile.URI),
+                      MimeType: genai.Ptr(interactions.ImageMimeTypeImagePng),
+                  }),
+                  interactions.NewContent(interactions.TextContent{
+                      Text: prompt,
+                  }),
+              }),
+              GenerationConfig: &interactions.GenerationConfig{
+                  ThinkingLevel: interactions.ThinkingLevelHigh.ToPointer(),
+              },
+          }),
+      })
+      if err != nil {
+          log.Fatal(err)
+      }
+      if res.Interaction.OutputText != nil {
+          fmt.Println(*res.Interaction.OutputText)
+      }
+  }
+  ```
+
+  {% /tab %}
+
+  {% tab filename="robotics_overview.sh" label="REST" %}
+  ```bash
+  # First, ensure you have the image file locally.
+  # Encode the image to base64
+  IMAGE_BASE64=$(base64 -w 0 my-image.png)
+  
+  curl -X POST \
+    "https://generativelanguage.googleapis.com/v1beta/interactions" \
+    -H "x-goog-api-key: $GEMINI_API_KEY" \
+    -H "Content-Type: application/json" \
+    -d '{
+      "model": "gemini-robotics-er-2-preview",
+      "input": {
+        "parts": [
+          {
+            "inlineData": {
+              "mimeType": "image/png",
+              "data": "'"${IMAGE_BASE64}"'"
+            }
+          },
+          {
+            "text": "Point to no more than 10 items in the image. The label returned should be an identifying name for the object detected. The answer should follow the json format: [{\"point\": [y, x], \"label\": <label1>}, ...]. The points are in [y, x] format normalized to 0-1000."
+          }
+        ]
+      },
+      "generation_config": {
+        "thinking_config": {
+          "thinking_level": "high"
+        }
+      }
+    }'
+  ```
+
+  {% /tab %}
+
+{% /tabs %}
+
+The output will be a JSON array containing objects, each with a `point`
+(normalized `[y, x]` coordinates) and a `label` identifying the object.
+
+{% tabs %}
+  {% tab filename="output.json" label="JSON" %}
+  ```json
+  [
+    {"point": [376, 508], "label": "small banana"},
+    {"point": [287, 609], "label": "larger banana"},
+    {"point": [223, 303], "label": "pink starfruit"},
+    {"point": [435, 172], "label": "paper bag"},
+    {"point": [270, 786], "label": "green plastic bowl"},
+    {"point": [488, 775], "label": "metal measuring cup"},
+    {"point": [673, 580], "label": "dark blue bowl"},
+    {"point": [471, 353], "label": "light blue bowl"},
+    {"point": [492, 497], "label": "bread"},
+    {"point": [525, 429], "label": "lime"}
+  ]
+  ```
+
+  {% /tab %}
+
+{% /tabs %}
+
+The following image is an example of how these points can be displayed:
+
+![](https://www.gstatic.com/cloud-cms/9520553bf3464dfdca8d4bf4b4da2951.png)
+
+## How it works  {% id="how-it-works" %}
+
+Gemini Robotics ER takes image, video, or audio input with natural language
+prompts. It identifies objects, reasons about scene context and spatial
+relationships, and returns structured output like coordinates or bounding boxes.
+
+Gemini Robotics ER is also agentic: it breaks complex tasks into sub-tasks and
+executes them by calling your robot functions or running generated code. For
+example, "put the apple in the bowl" becomes a sequence of locate, grasp, and
+place steps.
+
+See [Function calling](/docs/function-calling?example=meeting#how-it-works)
+for details on how Gemini executes tool calls.
+
+## Safety  {% id="safety" %}
+
+While Gemini Robotics ER was built with safety in mind, it is your
+responsibility to maintain a safe environment around the robot. Generative AI
+models can make mistakes, and physical robots can cause damage. To learn more,
+visit the
+[Gemini Robotics safety page](https://deepmind.google/models/gemini-robotics/safety).
+
+## Best practices  {% id="best-practices" %}
+
+1.  Use plain, natural language. Describe what you want the robot to do as you
+    would to a person. If a term isn't working, try a common synonym.
+
+2.  Optimize visual input. Crop or zoom into small or unclear objects before
+    sending the image. Lighting and low color contrast can affect detection.
+
+3.  Break complex tasks into steps. Send each step as a separate prompt to
+    keep the model focused and improve accuracy.
+
+4.  Query multiple times and average results for high-precision tasks. This
+    consensus approach reduces variance on spatial outputs.
+
+
+## Limitations  {% id="limitations" %}
+
+Consider the following limitations when developing with Gemini Robotics ER:
+
+*   **API key restrictions:** The Gemini API does not accept requests from
+    unrestricted API keys and returns a `403 Forbidden` error. Secure your API
+    key by adding restrictions in [AI Studio](https://aistudio.google.com/api-keys).
+    See [Secure unrestricted API keys](/docs/api-key#secure-unrestricted-keys)
+    for details.
+*   **Latency vs performance:** Complex queries, high-resolution inputs or high
+    thinking levels can lead to increased processing times. For thinking level
+    use medium for a good balance between latency and performance.
+*   **Hallucinations:** Like all large language models, Gemini Robotics ER models
+    can occasionally "hallucinate" or provide incorrect information, especially
+    for ambiguous prompts or out-of-distribution inputs.
+*   **Dependence on prompt quality:** Output quality depends on the clarity
+    of the input prompt. Use specific, well-structured prompts.
+*   **Computational cost:** Running the model, especially with video inputs or
+    high `thinking_budget`, consumes computational resources and incurs costs.
+    See the [Thinking](/docs/thinking) page for more details.
+*   **Input types:** See the following topics for details on limitations for each mode.
+    * [Image inputs](/docs/image-understanding#technical-details-image)
+    * [Video inputs](/docs/video-understanding#supported-formats)
+    * [Audio inputs](/docs/audio#supported-formats)
+
+
+## Privacy Notice  {% id="privacy-notice" %}
+
+You acknowledge that the models referenced in this document (the "Robotics
+Models") leverage video and audio data in order to operate and move your
+hardware in accordance with your instructions. You therefore may operate the
+Robotics Models such that data from identifiable persons, such as voice,
+imagery, and likeness data ("Personal Data"), will be collected by the Robotics
+Models. If you elect to operate the Robotics Models in a manner that collects
+Personal Data, you agree that you will not permit any identifiable persons to
+interact with, or be present in the area surrounding, the Robotics Models,
+unless and until such identifiable persons have been sufficiently notified of
+and consented to the fact that their Personal Data may be provided to and used
+by Google as outlined in the Gemini API Additional Terms of Service found at
+[https://aistudio.google.com/docs/terms](https://aistudio.google.com/docs/terms)
+(the "Terms"), including in accordance
+with the section entitled "How Google Uses Your Data". You will ensure that such
+notice permits the collection and use of Personal Data as outlined in the Terms,
+and you will use commercially reasonable efforts to minimize the collection and
+distribution of Personal Data by using techniques such as face blurring and
+operating the Robotics Models in areas not containing identifiable persons to
+the extent practicable.
+
+## Pricing  {% id="pricing" %}
+
+### Gemini Robotics ER 2 Preview  {% id="pricing-gemini-robotics-er-2" %}
+
+{% tabs %}
+  {% tab title="Standard" %}
+  {% table %}
+  * Feature
+  * Free Tier
+  * Paid Tier, per 1M tokens in USD
+
+  ---
+
+  * Input price
+  * Free of charge
+  * $1.00 (text / image / video / audio) through December 31, 2026. \\
+  $2.00 (text / image / video / audio) starting January 1, 2027.
+
+  ---
+
+  * Output price (including thinking tokens)
+  * Free of charge
+  * $5.00 through December 31, 2026. \\
+  $10.00 starting January 1, 2027.
+
+  ---
+
+  * Context caching price
+  * Not available
+  * $0.10 through December 31, 2026. \\
+  $0.20 starting January 1, 2027. \\
+  $0.50 / 1,000,000 tokens per hour (storage price) through December 31, 2026. \\
+  $1.00 / 1,000,000 tokens per hour (storage price) starting January 1, 2027.
+
+  ---
+
+  * Grounding with Google Search
+  * Not available
+  * 5,000 free search requests per month (shared across all Gemini 3 and newer models), then $14 per 1,000 requests (subject to a [daily cap](/docs/pricing#pricing-for-tools) of 1,500 requests per day).
+
+  ---
+
+  * Used to improve our products
+  * [Yes](/docs/terms)
+  * [No](/docs/terms)
+  {% /table %}
+
+  {% /tab %}
+
+  {% tab title="Batch" %}
+  {% table %}
+  * Feature
+  * Free Tier
+  * Paid Tier, per 1M tokens in USD
+
+  ---
+
+  * Input price
+  * Not available
+  * $0.50 (text / image / video / audio) through December 31, 2026. \\
+  $1.00 (text / image / video / audio) starting January 1, 2027.
+
+  ---
+
+  * Output price (including thinking tokens)
+  * Not available
+  * $2.50 through December 31, 2026. \\
+  $5.00 starting January 1, 2027.
+
+  ---
+
+  * Context caching price
+  * Not available
+  * $0.05 through December 31, 2026. \\
+  $0.10 starting January 1, 2027. \\
+  $0.50 / 1,000,000 tokens per hour (storage price) through December 31, 2026. \\
+  $1.00 / 1,000,000 tokens per hour (storage price) starting January 1, 2027.
+
+  ---
+
+  * Grounding with Google Search
+  * Not available
+  * 5,000 free search requests per month (shared across all Gemini 3 and newer models), then $14 per 1,000 requests (subject to a [daily cap](/docs/pricing#pricing-for-tools) of 1,500 requests per day).
+
+  ---
+
+  * Used to improve our products
+  * [Yes](/docs/terms)
+  * [No](/docs/terms)
+  {% /table %}
+
+  {% /tab %}
+
+{% /tabs %}
+
+### Gemini Robotics ER 2 Streaming Preview  {% id="pricing-gemini-robotics-er-2-streaming" %}
+
+{% tabs %}
+  {% tab title="Standard" %}
+  {% table %}
+  * Feature
+  * Free Tier
+  * Paid Tier, per 1M tokens in USD
+
+  ---
+
+  * Input price
+  * Free of charge
+  * $1.00 (text / image / video / audio) through December 31, 2026. \\
+  $2.00 (text / image / video / audio) starting January 1, 2027.
+
+  ---
+
+  * Output price
+  * Free of charge
+  * $5.00 through December 31, 2026. \\
+  $10.00 starting January 1, 2027.
+
+  ---
+
+  * Grounding with Google Search
+  * Not available
+  * 5,000 free search requests per month (shared across all Gemini 3 and newer models), then $14 per 1,000 requests (subject to a [daily cap](/docs/pricing#pricing-for-tools) of 1,500 requests per day).
+
+  ---
+
+  * Used to improve our products
+  * [Yes](/docs/terms)
+  * [No](/docs/terms)
+  {% /table %}
+
+  {% /tab %}
+
+{% /tabs %}
+
+For available regions and full API pricing, see the [pricing](/docs/pricing) page.
+
+## Model endpoints  {% id="model-versions" %}
+
+{% tabs %}
+  {% tab title="Gemini Robotics ER 2 Preview" %}
+  {% table %}
+  * Property
+  * Description
+
+  ---
+
+  *   {% section class="model-property" %}
+  {% icon name="id_card" /%}Model code
+
+  {% /section %}
+
+  * `gemini-robotics-er-2-preview`
+
+  ---
+
+  *   {% section class="model-property" %}
+  {% icon name="save" /%}Supported data types
+
+  {% /section %}
+
+  *   **Inputs** Text, images, video, audio
+
+  **Output** Text
+
+
+  ---
+
+  *   {% section class="model-property" %}
+  {% icon name="token_auto" /%}Token limits[[*]](/docs/tokens)
+
+  {% /section %}
+
+  *   **Input token limit** 131,072
+
+  **Output token limit** 65,536
+
+
+  ---
+
+  *   {% section class="model-property" %}
+  {% icon name="handyman" /%}Capabilities
+
+  {% /section %}
+
+  *   {% section class="three-column-grid" %}
+  {% section %}
+  [**Audio generation**](/docs/speech-generation) Not supported
+
+  {% /section %}
+
+  {% section %}
+  [**Code execution**](/docs/code-execution) Supported
+
+  {% /section %}
+
+  {% section %}
+  [**Computer use**](/docs/computer-use) Supported
+
+  {% /section %}
+
+  {% section %}
+  [**Context caching**](/docs/caching) Supported
+
+  {% /section %}
+
+  {% section %}
+  [**File search**](/docs/file-search) Supported
+
+  {% /section %}
+
+  {% section %}
+  [**Function calling**](/docs/function-calling) Supported
+
+  {% /section %}
+
+  {% section %}
+  [**Grounding with Google Maps**](/docs/maps-grounding) Supported
+
+  {% /section %}
+
+  {% section %}
+  [**Grounding with Google Search**](/docs/google-search) Supported
+
+  {% /section %}
+
+  {% section %}
+  [**Image generation**](/docs/image-generation) Not supported
+
+  {% /section %}
+
+  {% section %}
+  [**Live API**](/docs/live-api) Not supported
+
+  {% /section %}
+
+  {% section %}
+  [**Structured outputs**](/docs/structured-output) Supported
+
+  {% /section %}
+
+  {% section %}
+  [**Thinking**](/docs/thinking) Supported
+
+  {% /section %}
+
+  {% section %}
+  [**URL context**](/docs/url-context) Supported
+
+  {% /section %}
+
+  {% /section %}
+
+
+  ---
+
+  *   {% section class="model-property" %}
+  {% icon name="speed" /%}Consumption options
+
+  {% /section %}
+
+  *   {% section class="three-column-grid" %}
+  {% section %}
+  [**Batch API**](/docs/batch-api) Supported
+
+  {% /section %}
+
+  {% section %}
+  [**Flex inference**](/docs/flex-inference) Not supported
+
+  {% /section %}
+
+  {% section %}
+  [**Priority inference**](/docs/priority-inference) Not supported
+
+  {% /section %}
+
+  {% /section %}
+
+
+  ---
+
+  *   {% section class="model-property" %}
+  {% icon name="123" /%}Versions
+
+  {% /section %}
+
+  * Read the [model version patterns](/docs/models#model-versions) for more details.
+  Preview: `gemini-robotics-er-2-preview`
+
+  ---
+
+  *   {% section class="model-property" %}
+  {% icon name="calendar_month" /%}Latest update
+
+  {% /section %}
+
+  * July 2026
+
+  ---
+
+  *   {% section class="model-property" %}
+  {% icon name="id_card" /%}Model card
+
+  {% /section %}
+
+  * [Model card](https://deepmind.google/models/model-cards/gemini-robotics-er-2/)
+
+  ---
+
+  *   {% section class="model-property" %}
+  {% icon name="paid" /%}Pricing
+
+  {% /section %}
+
+  * See the Pricing section on this page.
+  {% /table %}
+
+  {% /tab %}
+
+  {% tab title="Gemini Robotics ER 2 Streaming Preview" %}
+  {% table %}
+  * Property
+  * Description
+
+  ---
+
+  *   {% section class="model-property" %}
+  {% icon name="id_card" /%}Model code
+
+  {% /section %}
+
+  * `gemini-robotics-er-2-streaming-preview`
+
+  ---
+
+  *   {% section class="model-property" %}
+  {% icon name="save" /%}Supported data types
+
+  {% /section %}
+
+  *   **Inputs** Text, images, video, audio
+
+  **Output** Text
+
+
+  ---
+
+  *   {% section class="model-property" %}
+  {% icon name="token_auto" /%}Token limits[[*]](/docs/tokens)
+
+  {% /section %}
+
+  *   **Input token limit** 131,072
+
+  **Output token limit** 65,536
+
+
+  ---
+
+  *   {% section class="model-property" %}
+  {% icon name="handyman" /%}Capabilities
+
+  {% /section %}
+
+  *   {% section class="three-column-grid" %}
+  {% section %}
+  [**Audio generation**](/docs/speech-generation) Not supported
+
+  {% /section %}
+
+  {% section %}
+  [**Code execution**](/docs/code-execution) Not supported
+
+  {% /section %}
+
+  {% section %}
+  [**Computer use**](/docs/computer-use) Not supported
+
+  {% /section %}
+
+  {% section %}
+  [**Context caching**](/docs/caching) Not supported
+
+  {% /section %}
+
+  {% section %}
+  [**File search**](/docs/file-search) Not supported
+
+  {% /section %}
+
+  {% section %}
+  [**Function calling**](/docs/function-calling) Supported
+
+  {% /section %}
+
+  {% section %}
+  [**Grounding with Google Maps**](/docs/maps-grounding) Not supported
+
+  {% /section %}
+
+  {% section %}
+  [**Grounding with Google Search**](/docs/google-search) Supported
+
+  {% /section %}
+
+  {% section %}
+  [**Image generation**](/docs/image-generation) Not supported
+
+  {% /section %}
+
+  {% section %}
+  [**Live API**](/docs/live-api) Supported
+
+  {% /section %}
+
+  {% section %}
+  [**Structured outputs**](/docs/structured-output) Not supported
+
+  {% /section %}
+
+  {% section %}
+  [**Thinking**](/docs/thinking) Supported
+
+  {% /section %}
+
+  {% section %}
+  [**URL context**](/docs/url-context) Not supported
+
+  {% /section %}
+
+  {% /section %}
+
+
+  ---
+
+  *   {% section class="model-property" %}
+  {% icon name="speed" /%}Consumption options
+
+  {% /section %}
+
+  *   {% section class="three-column-grid" %}
+  {% section %}
+  [**Batch API**](/docs/batch-api) Not supported
+
+  {% /section %}
+
+  {% section %}
+  [**Flex inference**](/docs/flex-inference) Not supported
+
+  {% /section %}
+
+  {% section %}
+  [**Priority inference**](/docs/priority-inference) Not supported
+
+  {% /section %}
+
+  {% /section %}
+
+
+  ---
+
+  *   {% section class="model-property" %}
+  {% icon name="123" /%}Versions
+
+  {% /section %}
+
+  * Read the [model version patterns](/docs/models#model-versions) for more details.
+  Preview: `gemini-robotics-er-2-streaming-preview`
+
+  ---
+
+  *   {% section class="model-property" %}
+  {% icon name="calendar_month" /%}Latest update
+
+  {% /section %}
+
+  * July 2026
+
+  ---
+
+  *   {% section class="model-property" %}
+  {% icon name="id_card" /%}Model card
+
+  {% /section %}
+
+  * [Model card](https://deepmind.google/models/model-cards/gemini-robotics-er-2/)
+
+  ---
+
+  *   {% section class="model-property" %}
+  {% icon name="paid" /%}Pricing
+
+  {% /section %}
+
+  * See the Pricing section on this page.
+  {% /table %}
+
+  {% /tab %}
+
+  {% tab title="Gemini Robotics ER 1.6 Preview" %}
+  {% table %}
+  * Property
+  * Description
+
+  ---
+
+  *   {% section class="model-property" %}
+  {% icon name="id_card" /%}Model code
+
+  {% /section %}
+
+  * `gemini-robotics-er-1.6-preview`
+
+  ---
+
+  *   {% section class="model-property" %}
+  {% icon name="save" /%}Supported data types
+
+  {% /section %}
+
+  *   **Inputs** Text, images, video, audio
+
+  **Output** Text
+
+
+  ---
+
+  *   {% section class="model-property" %}
+  {% icon name="token_auto" /%}Token limits[[*]](/docs/tokens)
+
+  {% /section %}
+
+  *   **Input token limit** 131,072
+
+  **Output token limit** 65,536
+
+
+  ---
+
+  *   {% section class="model-property" %}
+  {% icon name="handyman" /%}Capabilities
+
+  {% /section %}
+
+  *   {% section class="three-column-grid" %}
+  {% section %}
+  [**Audio generation**](/docs/speech-generation) Not supported
+
+  {% /section %}
+
+  {% section %}
+  [**Code execution**](/docs/code-execution) Supported
+
+  {% /section %}
+
+  {% section %}
+  [**Computer use**](/docs/computer-use) Supported
+
+  {% /section %}
+
+  {% section %}
+  [**Context caching**](/docs/caching) Supported
+
+  {% /section %}
+
+  {% section %}
+  [**File search**](/docs/file-search) Supported
+
+  {% /section %}
+
+  {% section %}
+  [**Function calling**](/docs/function-calling) Supported
+
+  {% /section %}
+
+  {% section %}
+  [**Grounding with Google Maps**](/docs/maps-grounding) Supported
+
+  {% /section %}
+
+  {% section %}
+  [**Grounding with Google Search**](/docs/google-search) Supported
+
+  {% /section %}
+
+  {% section %}
+  [**Image generation**](/docs/image-generation) Not supported
+
+  {% /section %}
+
+  {% section %}
+  [**Live API**](/docs/live-api) Not supported
+
+  {% /section %}
+
+  {% section %}
+  [**Structured outputs**](/docs/structured-output) Supported
+
+  {% /section %}
+
+  {% section %}
+  [**Thinking**](/docs/thinking) Supported
+
+  {% /section %}
+
+  {% section %}
+  [**URL context**](/docs/url-context) Supported
+
+  {% /section %}
+
+  {% /section %}
+
+
+  ---
+
+  *   {% section class="model-property" %}
+  {% icon name="speed" /%}Consumption options
+
+  {% /section %}
+
+  *   {% section class="three-column-grid" %}
+  {% section %}
+  [**Batch API**](/docs/batch-api) Supported
+
+  {% /section %}
+
+  {% section %}
+  [**Flex inference**](/docs/flex-inference) Supported
+
+  {% /section %}
+
+  {% section %}
+  [**Priority inference**](/docs/priority-inference) Supported
+
+  {% /section %}
+
+  {% /section %}
+
+
+  ---
+
+  *   {% section class="model-property" %}
+  {% icon name="123" /%}Versions
+
+  {% /section %}
+
+  * Read the [model version patterns](/docs/models#model-versions) for more details.
+  Shut down: `gemini-robotics-er-1.6-preview`
+
+  ---
+
+  *   {% section class="model-property" %}
+  {% icon name="calendar_month" /%}Latest update
+
+  {% /section %}
+
+  * December 2025
+
+  ---
+
+  *   {% section class="model-property" %}
+  {% icon name="cognition_2" /%}Knowledge cutoff
+
+  {% /section %}
+
+  * January 2025
+  {% /table %}
+
+  {% /tab %}
+
+{% /tabs %}
+
+## What's next  {% id="whats-next" %}
+
+*   [Spatial reasoning](/docs/robotics-spatial) — pointing, tracking, bounding boxes, trajectories.
+*   [Agentic capabilities](/docs/robotics-agentic) — code execution, instrument reading, image annotation.
+*   [Task orchestration](/docs/robotics-orchestration) — long-horizon tasks with custom robot APIs.
+*   [Robotics with streaming](/docs/robotics-streaming) — real-time bidirectional streaming (Gemini Robotics ER 2 only).
+*   [Video understanding](/docs/robotics-video-progress) — moment finding and progress classification (Gemini Robotics ER 2 only).
+*   [Gemini Robotics safety](https://deepmind.google/models/gemini-robotics/safety)
+    — safety research behind the model family.
+
+> ## AI Agent Context
+> - Full documentation index: https://aistudio.google.com/llms.txt
+> - Gemini Docs MCP server (consistent live info): https://gemini-api-docs-mcp.dev
+> - Coding agent skills & setup guide: https://aistudio.google.com/docs/coding-agents.md
+> - Step-by-step agent setup instructions: https://aistudio.google.com/docs/agent-setup-prompt.md
+
+# Spatial reasoning
+
+Gemini Robotics ER models can point to objects, track them in video, detect
+them with bounding boxes, and generate movement trajectories.
+
+For full runnable code, see the
+[Robotics cookbook](https://github.com/google-gemini/robotics-samples/blob/main/Getting%20Started/gemini_robotics_er.ipynb).
+
+## Point to objects  {% id="pointing-to-objects" %}
+
+The following example finds specific objects in an image and returns their
+normalized `[y, x]` coordinates:
+
+{% tabs %}
+  {% tab filename="robotics_spatial.py" label="Python" %}
+  ```python
+  from google import genai
+  
+  PROMPT = """
+            Point to no more than 10 items in the image. The label returned
+            should be an identifying name for the object detected.
+            The answer should follow the json format: [{"point": <point>,
+            "label": <label1>}, ...]. The points are in [y, x] format
+            normalized to 0-1000.
+          """
+  client = genai.Client()
+  
+  uploaded_file = client.files.upload(file="my-image.png")
+  
+  image_response = client.interactions.create(
+      model="gemini-robotics-er-2-preview",
+      input=[
+          {
+              "type": "image",
+              "uri": uploaded_file.uri,
+              "mime_type": uploaded_file.mime_type
+          },
+          {"type": "text", "text": PROMPT}
+      ],
+      generation_config={"thinking_level": "high"},
+  )
+  
+  print(image_response.output_text)
+  ```
+
+  {% /tab %}
+
+  {% tab filename="robotics_spatial.js" label="JavaScript" %}
+  ```javascript
+  import { GoogleGenAI } from "@google/genai";
+  
+  const PROMPT = `
+    Point to no more than 10 items in the image. The label returned
+    should be an identifying name for the object detected.
+    The answer should follow the json format: [{"point": <point>,
+    "label": <label1>}, ...]. The points are in [y, x] format
+    normalized to 0-1000.
+  `;
+  const client = new GoogleGenAI();
+  
+  const uploadedFile = await client.files.upload({ file: "my-image.png" });
+  
+  const imageResponse = await client.interactions.create({
+    model: "gemini-robotics-er-2-preview",
+    input: [
+      {
+        type: "image",
+        uri: uploadedFile.uri,
+        mime_type: uploadedFile.mimeType,
+      },
+      { type: "text", text: PROMPT },
+    ],
+    generation_config: { thinking_level: "high" },
+  });
+  
+  console.log(imageResponse.output_text);
+  ```
+
+  {% /tab %}
+
+  {% tab filename="robotics_spatial.sh" label="REST" %}
+  ```bash
+  # First, ensure you have the image file locally.
+  # Encode the image to base64
+  IMAGE_BASE64=$(base64 -w 0 my-image.png)
+  
+  curl -X POST \
+    "https://generativelanguage.googleapis.com/v1beta/interactions" \
+    -H "x-goog-api-key: $GEMINI_API_KEY" \
+    -H "Content-Type: application/json" \
+    -d '{
+      "model": "gemini-robotics-er-2-preview",
+      "input": {
+        "parts": [
+          {
+            "inlineData": {
+              "mimeType": "image/png",
+              "data": "'"${IMAGE_BASE64}"'"
+            }
+          },
+          {
+            "text": "Point to no more than 10 items in the image. The label returned should be an identifying name for the object detected. The answer should follow the json format: [{\"point\": [y, x], \"label\": <label1>}, ...]. The points are in [y, x] format normalized to 0-1000."
+          }
+        ]
+      },
+      "generation_config": {
+        "thinking_config": {
+          "thinking_level": "high"
+        }
+      }
+    }'
+  ```
+
+  {% /tab %}
+
+{% /tabs %}
+
+The output will be a JSON array containing objects, each with a `point`
+(normalized `[y, x]` coordinates) and a `label` identifying the object.
+
+{% tabs %}
+  {% tab filename="output.json" label="JSON" %}
+  ```json
+  [
+    {"point": [376, 508], "label": "small banana"},
+    {"point": [287, 609], "label": "larger banana"},
+    {"point": [223, 303], "label": "pink starfruit"},
+    {"point": [435, 172], "label": "paper bag"},
+    {"point": [270, 786], "label": "green plastic bowl"},
+    {"point": [488, 775], "label": "metal measuring cup"},
+    {"point": [673, 580], "label": "dark blue bowl"},
+    {"point": [471, 353], "label": "light blue bowl"},
+    {"point": [492, 497], "label": "bread"},
+    {"point": [525, 429], "label": "lime"}
+  ]
+  ```
+
+  {% /tab %}
+
+{% /tabs %}
+
+The following image is an example of how these points can be displayed:
+
+![](https://www.gstatic.com/cloud-cms/9520553bf3464dfdca8d4bf4b4da2951.png)
+
+## Tracking objects in a video  {% id="object-tracking-video" %}
+
+Gemini Robotics ER 2 can also analyze video frames to track objects
+over time. See [Video inputs](/docs/video-understanding#supported-formats)
+for a list of supported video formats.
+
+{% tabs %}
+  {% tab filename="robotics_tracking.py" label="Python" %}
+  ```python
+  from google import genai
+  
+  client = genai.Client()
+  
+  uploaded_file = client.files.upload(file="my-video.mp4")
+  
+  prompt = """
+            Point to the red ball in every frame where it appears.
+            The answer should follow the json format: [{"point": [y, x],
+            "label": <label>}, ...]. The points are in [y, x] format
+            normalized to 0-1000. Return one entry per frame that contains
+            the object.
+          """
+  
+  image_response = client.interactions.create(
+    model="gemini-robotics-er-2-preview",
+    input=[
+      {
+          "type": "video",
+          "uri": uploaded_file.uri,
+          "mime_type": uploaded_file.mime_type
+      },
+      {"type": "text", "text": prompt}
+    ],
+  )
+  
+  print(image_response.output_text)
+  ```
+
+  {% /tab %}
+
+  {% tab filename="robotics_tracking.js" label="JavaScript" %}
+  ```javascript
+  import { GoogleGenAI } from "@google/genai";
+  
+  const client = new GoogleGenAI();
+  
+  let uploadedFile = await client.files.upload({ file: "my-video.mp4" });
+  while (uploadedFile.state === "PROCESSING") {
+    await new Promise((resolve) => setTimeout(resolve, 5000));
+    uploadedFile = await client.files.get({ name: uploadedFile.name });
+  }
+  if (uploadedFile.state === "FAILED") {
+    throw new Error("Video processing failed.");
+  }
+  
+  const prompt = `
+    Point to the red ball in every frame where it appears.
+    The answer should follow the json format: [{"point": [y, x],
+    "label": <label>}, ...]. The points are in [y, x] format
+    normalized to 0-1000. Return one entry per frame that contains
+    the object.
+  `;
+  
+  const imageResponse = await client.interactions.create({
+    model: "gemini-robotics-er-2-preview",
+    input: [
+      {
+        type: "video",
+        uri: uploadedFile.uri,
+        mime_type: uploadedFile.mimeType,
+      },
+      { type: "text", text: prompt },
+    ],
+  });
+  
+  console.log(imageResponse.output_text);
+  ```
+
+  {% /tab %}
+
+{% /tabs %}
+
+## Object detection and bounding boxes  {% id="object-detection-bounding-boxes" %}
+
+In addition to points, you can prompt the model to return 2D bounding boxes,
+which provide more spatial detail for detected objects.
+
+{% tabs %}
+  {% tab filename="robotics_bounding_boxes.py" label="Python" %}
+  ```python
+  from google import genai
+  
+  client = genai.Client()
+  
+  uploaded_file = client.files.upload(file="my-image.png")
+  
+  prompt = """
+            Detect all objects in this image and return bounding boxes.
+            The answer should follow the JSON format:
+            [{"label": <label>, "y": <y_min>, "x": <x_min>,
+              "y2": <y_max>, "x2": <x_max>}, ...]
+            where coordinates are normalized to 0-1000.
+          """
+  
+  image_response = client.interactions.create(
+    model="gemini-robotics-er-2-preview",
+    input=[
+      {
+          "type": "image",
+          "uri": uploaded_file.uri,
+          "mime_type": uploaded_file.mime_type
+      },
+      {"type": "text", "text": prompt}
+    ],
+  )
+  
+  print(image_response.output_text)
+  ```
+
+  {% /tab %}
+
+  {% tab filename="robotics_bounding_boxes.js" label="JavaScript" %}
+  ```javascript
+  import { GoogleGenAI } from "@google/genai";
+  
+  const client = new GoogleGenAI();
+  
+  const uploadedFile = await client.files.upload({ file: "my-image.png" });
+  
+  const prompt = `
+    Detect all objects in this image and return bounding boxes.
+    The answer should follow the JSON format:
+    [{"label": <label>, "y": <y_min>, "x": <x_min>,
+      "y2": <y_max>, "x2": <x_max>}, ...]
+    where coordinates are normalized to 0-1000.
+  `;
+  
+  const imageResponse = await client.interactions.create({
+    model: "gemini-robotics-er-2-preview",
+    input: [
+      {
+        type: "image",
+        uri: uploadedFile.uri,
+        mime_type: uploadedFile.mimeType,
+      },
+      { type: "text", text: prompt },
+    ],
+  });
+  
+  console.log(imageResponse.output_text);
+  ```
+
+  {% /tab %}
+
+{% /tabs %}
+
+## Trajectories  {% id="trajectories" %}
+
+Gemini Robotics ER 2 can generate sequences of points that define a
+trajectory, useful for guiding robot movement.
+
+This example requests a trajectory to move a red pen to an organizer, including
+an estimate of the intermediate waypoints. The code has been reduced to show
+only the prompt.
+
+{% tabs %}
+  {% tab filename="robotics_trajectories.py" label="Python" %}
+  ```python
+  prompt = """
+            Generate a trajectory for the robotic arm to pick up the red pen
+            and place it in the organizer. Return a list of waypoints as JSON:
+            [{"step": <int>, "point": [y, x], "action": <description>}, ...]
+            where coordinates are normalized to 0-1000.
+          """
+  ```
+
+  {% /tab %}
+
+  {% tab filename="robotics_trajectories.js" label="JavaScript" %}
+  ```javascript
+  const prompt = `
+    Generate a trajectory for the robotic arm to pick up the red pen
+    and place it in the organizer. Return a list of waypoints as JSON:
+    [{"step": <int>, "point": [y, x], "action": <description>}, ...]
+    where coordinates are normalized to 0-1000.
+  `;
+  ```
+
+  {% /tab %}
+
+{% /tabs %}
+
+## Making room for a laptop  {% id="making-room-laptop" %}
+
+This example shows how Gemini Robotics ER can reason about a space. The prompt
+asks the model to identify which object needs to be moved to create
+space for another item.
+
+{% tabs %}
+  {% tab filename="robotics_spatial_reasoning.py" label="Python" %}
+  ```python
+  from google import genai
+  
+  client = genai.Client()
+  
+  uploaded_file = client.files.upload(file="path/to/image-with-objects.jpg")
+  
+  prompt = """
+            Point to the object that I need to remove to make room for my laptop
+            The answer should follow the JSON format: [{"point": <point>,
+            "label": <label1>}, ...]. The points are in [y, x] format normalized to 0-1000.
+          """
+  
+  image_response = client.interactions.create(
+    model="gemini-robotics-er-2-preview",
+    input=[
+      {
+          "type": "image",
+          "uri": uploaded_file.uri,
+          "mime_type": uploaded_file.mime_type
+      },
+      {"type": "text", "text": prompt}
+    ],
+  )
+  
+  print(image_response.output_text)
+  ```
+
+  {% /tab %}
+
+  {% tab filename="robotics_spatial_reasoning.js" label="JavaScript" %}
+  ```javascript
+  import { GoogleGenAI } from "@google/genai";
+  
+  const client = new GoogleGenAI();
+  
+  const uploadedFile = await client.files.upload({
+    file: "path/to/image-with-objects.jpg",
+  });
+  
+  const prompt = `
+    Point to the object that I need to remove to make room for my laptop
+    The answer should follow the JSON format: [{"point": <point>,
+    "label": <label1>}, ...]. The points are in [y, x] format normalized to 0-1000.
+  `;
+  
+  const imageResponse = await client.interactions.create({
+    model: "gemini-robotics-er-2-preview",
+    input: [
+      {
+        type: "image",
+        uri: uploadedFile.uri,
+        mime_type: uploadedFile.mimeType,
+      },
+      { type: "text", text: prompt },
+    ],
+  });
+  
+  console.log(imageResponse.output_text);
+  ```
+
+  {% /tab %}
+
+{% /tabs %}
+
+The response contains a 2D coordinate of the object that answers the user's
+question, in this case, the object that should move to make room for a laptop.
+
+```json
+[
+  {"point": [672, 301], "label": "The object that I need to remove to make room for my laptop"}
+]
+```
+
+![](https://www.gstatic.com/cloud-cms/2e93adec0bc100a1db910fd7ea48e758.png)
+
+## Packing a lunch  {% id="packing-lunch" %}
+
+The model can also provide instructions for multi-step tasks and point to
+relevant objects for each step. This example shows how the model plans a series
+of steps to pack a lunch bag.
+
+{% tabs %}
+  {% tab filename="robotics_packing.py" label="Python" %}
+  ```python
+  from google import genai
+  
+  client = genai.Client()
+  
+  uploaded_file = client.files.upload(file="path/to/image-of-lunch.jpg")
+  
+  prompt = """
+            Explain how to pack the lunch box and lunch bag. Point to each
+            object that you refer to. Each point should be in the format:
+            [{"point": [y, x], "label": }], where the coordinates are
+            normalized between 0-1000.
+          """
+  
+  image_response = client.interactions.create(
+    model="gemini-robotics-er-2-preview",
+    input=[
+      {
+          "type": "image",
+          "uri": uploaded_file.uri,
+          "mime_type": uploaded_file.mime_type
+      },
+      {"type": "text", "text": prompt}
+    ],
+  )
+  
+  print(image_response.output_text)
+  ```
+
+  {% /tab %}
+
+  {% tab filename="robotics_packing.js" label="JavaScript" %}
+  ```javascript
+  import { GoogleGenAI } from "@google/genai";
+  
+  const client = new GoogleGenAI();
+  
+  const uploadedFile = await client.files.upload({
+    file: "path/to/image-of-lunch.jpg",
+  });
+  
+  const prompt = `
+    Explain how to pack the lunch box and lunch bag. Point to each
+    object that you refer to. Each point should be in the format:
+    [{"point": [y, x], "label": }], where the coordinates are
+    normalized between 0-1000.
+  `;
+  
+  const imageResponse = await client.interactions.create({
+    model: "gemini-robotics-er-2-preview",
+    input: [
+      {
+        type: "image",
+        uri: uploadedFile.uri,
+        mime_type: uploadedFile.mimeType,
+      },
+      { type: "text", text: prompt },
+    ],
+  });
+  
+  console.log(imageResponse.output_text);
+  ```
+
+  {% /tab %}
+
+{% /tabs %}
+
+The response of this prompt is a set of step by step instructions on how to pack
+a lunch bag from the image input.
+
+**Input image**
+
+![](https://www.gstatic.com/cloud-cms/ad80224a995418224640d876f08c5e1e.png)
+
+**Model output**
+
+```none
+Based on the image, here is a plan to pack the lunch box and lunch bag:
+
+1.  **Pack the fruit into the lunch box.** Place the [apple](apple), [banana](banana), [red grapes](red grapes), and [green grapes](green grapes) into the [blue lunch box](blue lunch box).
+2.  **Add the spoon to the lunch box.** Put the [blue spoon](blue spoon) inside the lunch box as well.
+3.  **Close the lunch box.** Secure the lid on the [blue lunch box](blue lunch box).
+4.  **Place the lunch box inside the lunch bag.** Put the closed [blue lunch box](blue lunch box) into the [brown lunch bag](brown lunch bag).
+5.  **Pack the remaining items into the lunch bag.** Place the [blue snack bar](blue snack bar) and the [brown snack bar](brown snack bar) into the [brown lunch bag](brown lunch bag).
+```
+
+## What's next  {% id="whats-next" %}
+
+*   [Agentic capabilities](/docs/robotics-agentic) — code execution, instrument reading, image annotation.
+*   [Task orchestration](/docs/robotics-orchestration) — long-horizon tasks with custom robot APIs.
+*   [Robotics with streaming](/docs/robotics-streaming) — real-time bidirectional streaming (Gemini Robotics ER 2 only).
+*   [Video understanding](/docs/robotics-video-progress) — moment finding and progress classification (Gemini Robotics ER 2 only).
+
+> ## AI Agent Context
+> - Full documentation index: https://aistudio.google.com/llms.txt
+> - Gemini Docs MCP server (consistent live info): https://gemini-api-docs-mcp.dev
+> - Coding agent skills & setup guide: https://aistudio.google.com/docs/coding-agents.md
+> - Step-by-step agent setup instructions: https://aistudio.google.com/docs/agent-setup-prompt.md
+
+# Agentic vision
+
+Gemini Robotics ER models can write and execute Python code to manipulate
+images and apply logic before answering. This page covers code execution
+examples: object detection with zoom and crop, instrument reading, fluid
+measurement, circuit board reading, and image annotation.
+
+To adapt these examples to your own use case, replace the prompt text and the
+uploaded image file with your own. You can also adjust the requested JSON
+schema in the prompt to match the output structure your application needs, or
+add a `system_instruction` to enforce output format and precision.
+
+For full runnable code, see the
+[Robotics cookbook](https://github.com/google-gemini/robotics-samples/blob/main/Getting%20Started/gemini_robotics_er.ipynb).
+
+## Thinking level  {% id="thinking-level" %}
+
+You can control the thinking level of the model to trade latency for accuracy.
+Spatial tasks like object detection perform well with a low thinking level.
+Complex tasks like counting or weight estimation benefit from a higher thinking
+level.
+
+The following example sets the thinking level to `high` for a complex counting
+task:
+
+{% tabs %}
+  {% tab filename="robotics_thinking.py" label="Python" %}
+  ```python
+  from google import genai
+  
+  client = genai.Client()
+  
+  uploaded_file = client.files.upload(file="scene.jpeg")
+  
+  interaction = client.interactions.create(
+      model="gemini-robotics-er-2-preview",
+      input=[
+          {
+              "type": "image",
+              "uri": uploaded_file.uri,
+              "mime_type": uploaded_file.mime_type
+          },
+          {"type": "text", "text": "Identify and count all objects on the table."}
+      ],
+      generation_config={
+          "thinking_level": "high"  # Use "minimal" or "low" for faster spatial tasks
+      }
+  )
+  
+  print(interaction.output_text)
+  ```
+
+  {% /tab %}
+
+  {% tab filename="robotics_thinking.js" label="JavaScript" %}
+  ```javascript
+  import { GoogleGenAI } from "@google/genai";
+  
+  const client = new GoogleGenAI();
+  
+  const uploadedFile = await client.files.upload({ file: "scene.jpeg" });
+  
+  const interaction = await client.interactions.create({
+    model: "gemini-robotics-er-2-preview",
+    input: [
+      {
+        type: "image",
+        uri: uploadedFile.uri,
+        mime_type: uploadedFile.mimeType,
+      },
+      { type: "text", text: "Identify and count all objects on the table." },
+    ],
+    generation_config: {
+      thinking_level: "high", // Use "minimal" or "low" for faster spatial tasks
+    },
+  });
+  
+  console.log(interaction.output_text);
+  ```
+
+  {% /tab %}
+
+{% /tabs %}
+
+See [Thinking](/docs/thinking) for details.
+
+## Object detection (zoom and crop)  {% id="agentic-object-detection" %}
+
+The following example uses code execution to zoom and crop an
+image for a clearer view when detecting objects and returning bounding boxes.
+
+{% tabs %}
+  {% tab filename="robotics_zoom_crop.py" label="Python" %}
+  ```python
+  from google import genai
+  
+  client = genai.Client()
+  
+  uploaded_file = client.files.upload(file="sorting.jpeg")
+  
+  prompt = """
+  Return JSON in the format {label: val, y: val, x: val, y2: val, x2: val} for
+  the compostable objects in this scene. Please Zoom and crop the image for a
+  clearer view. Return an annotated image of the final result with the bounding
+  boxes drawn on it to the API caller as a part of your process.
+  """
+  
+  interaction = client.interactions.create(
+      model="gemini-robotics-er-2-preview",
+      input=[
+          {
+              "type": "image",
+              "uri": uploaded_file.uri,
+              "mime_type": uploaded_file.mime_type
+          },
+          {"type": "text", "text": prompt}
+      ],
+      tools=[{"type": "code_execution"}]
+  )
+  
+  print(interaction.output_text)
+  ```
+
+  {% /tab %}
+
+  {% tab filename="robotics_zoom_crop.js" label="JavaScript" %}
+  ```javascript
+  import { GoogleGenAI } from "@google/genai";
+  
+  const client = new GoogleGenAI();
+  
+  const uploadedFile = await client.files.upload({ file: "sorting.jpeg" });
+  
+  const prompt = `
+  Return JSON in the format {label: val, y: val, x: val, y2: val, x2: val} for
+  the compostable objects in this scene. Please Zoom and crop the image for a
+  clearer view. Return an annotated image of the final result with the bounding
+  boxes drawn on it to the API caller as a part of your process.
+  `;
+  
+  const interaction = await client.interactions.create({
+    model: "gemini-robotics-er-2-preview",
+    input: [
+      {
+        type: "image",
+        uri: uploadedFile.uri,
+        mime_type: uploadedFile.mimeType,
+      },
+      { type: "text", text: prompt },
+    ],
+    tools: [{ type: "code_execution" }],
+  });
+  
+  console.log(interaction.output_text);
+  ```
+
+  {% /tab %}
+
+{% /tabs %}
+
+The model output would be similar to the following json response:
+
+```json
+[
+  {"label": "compostable", "y": 256, "x": 482, "y2": 295, "x2": 546},
+  {"label": "compostable", "y": 317, "x": 478, "y2": 350, "x2": 542},
+  {"label": "compostable", "y": 586, "x": 556, "y2": 668, "x2": 595},
+  {"label": "compostable", "y": 463, "x": 669, "y2": 511, "x2": 718},
+  {"label": "compostable", "y": 178, "x": 565, "y2": 250, "x2": 609}
+]
+```
+
+The following image displays the boxes returned from the model.
+
+![](https://www.gstatic.com/cloud-cms/47f1db31ee649b09753e1a54748a0155.png)
+
+## Read an analog gauge and apply logic  {% id="reading-gauge" %}
+
+The following example demonstrates how to use the model to read an analog gauge
+and perform time calculations. It uses a system instruction to enforce a JSON
+output.
+
+{% tabs %}
+  {% tab filename="robotics_gauge.py" label="Python" %}
+  ```python
+  from google import genai
+  
+  client = genai.Client()
+  
+  uploaded_file = client.files.upload(file="gauge.jpeg")
+  
+  interaction = client.interactions.create(
+      model="gemini-robotics-er-2-preview",
+      system_instruction="Be precise. When JSON is requested, reply with ONLY that JSON (no preface, no code block).",
+      input=[
+          {
+              "type": "image",
+              "uri": uploaded_file.uri,
+              "mime_type": uploaded_file.mime_type
+          },
+          {"type": "text", "text": """Read the current value from this gauge. Then, calculate how long
+          it will take at the current rate for the value to reach maximum.
+          Reply in JSON: {"current_value": val, "max_value": val,
+          "time_to_max_minutes": val}"""}
+      ],
+      tools=[{"type": "code_execution"}]
+  )
+  
+  print(interaction.output_text)
+  ```
+
+  {% /tab %}
+
+  {% tab filename="robotics_gauge.js" label="JavaScript" %}
+  ```javascript
+  import { GoogleGenAI } from "@google/genai";
+  
+  const client = new GoogleGenAI();
+  
+  const uploadedFile = await client.files.upload({ file: "gauge.jpeg" });
+  
+  const interaction = await client.interactions.create({
+    model: "gemini-robotics-er-2-preview",
+    system_instruction:
+      "Be precise. When JSON is requested, reply with ONLY that JSON (no preface, no code block).",
+    input: [
+      {
+        type: "image",
+        uri: uploadedFile.uri,
+        mime_type: uploadedFile.mimeType,
+      },
+      {
+        type: "text",
+        text: `Read the current value from this gauge. Then, calculate how long
+          it will take at the current rate for the value to reach maximum.
+          Reply in JSON: {"current_value": val, "max_value": val,
+          "time_to_max_minutes": val}`,
+      },
+    ],
+    tools: [{ type: "code_execution" }],
+  });
+  
+  console.log(interaction.output_text);
+  ```
+
+  {% /tab %}
+
+{% /tabs %}
+
+## Measure fluid in a container  {% id="measuring-fluid" %}
+
+The following example demonstrates how to use code execution to measure the
+level of fluid in a container.
+
+{% tabs %}
+  {% tab filename="robotics_fluid.py" label="Python" %}
+  ```python
+  from google import genai
+  
+  client = genai.Client()
+  
+  uploaded_file = client.files.upload(file="fluid.jpeg")
+  
+  interaction = client.interactions.create(
+      model="gemini-robotics-er-2-preview",
+      system_instruction="Be precise. When JSON is requested, reply with ONLY that JSON (no preface, no code block).",
+      input=[
+          {
+              "type": "image",
+              "uri": uploaded_file.uri,
+              "mime_type": uploaded_file.mime_type
+          },
+          {"type": "text", "text": """Measure the amount of fluid in the container. Reply in JSON:
+          {"fluid_level_ml": val, "container_capacity_ml": val,
+          "percentage_full": val}"""}
+      ],
+      tools=[{"type": "code_execution"}]
+  )
+  
+  print(interaction.output_text)
+  ```
+
+  {% /tab %}
+
+  {% tab filename="robotics_fluid.js" label="JavaScript" %}
+  ```javascript
+  import { GoogleGenAI } from "@google/genai";
+  
+  const client = new GoogleGenAI();
+  
+  const uploadedFile = await client.files.upload({ file: "fluid.jpeg" });
+  
+  const interaction = await client.interactions.create({
+    model: "gemini-robotics-er-2-preview",
+    system_instruction:
+      "Be precise. When JSON is requested, reply with ONLY that JSON (no preface, no code block).",
+    input: [
+      {
+        type: "image",
+        uri: uploadedFile.uri,
+        mime_type: uploadedFile.mimeType,
+      },
+      {
+        type: "text",
+        text: `Measure the amount of fluid in the container. Reply in JSON:
+          {"fluid_level_ml": val, "container_capacity_ml": val,
+          "percentage_full": val}`,
+      },
+    ],
+    tools: [{ type: "code_execution" }],
+  });
+  
+  console.log(interaction.output_text);
+  ```
+
+  {% /tab %}
+
+{% /tabs %}
+
+## Read markings on a circuit board  {% id="reading-circuit-board" %}
+
+The following example demonstrates how to use code execution to read the
+markings on a circuit board.
+
+{% tabs %}
+  {% tab filename="robotics_circuit_board.py" label="Python" %}
+  ```python
+  from google import genai
+  
+  client = genai.Client()
+  
+  uploaded_file = client.files.upload(file="circuit_board.jpeg")
+  
+  interaction = client.interactions.create(
+      model="gemini-robotics-er-2-preview",
+      system_instruction="Be precise. When JSON is requested, reply with ONLY that JSON (no preface, no code block).",
+      input=[
+          {
+              "type": "image",
+              "uri": uploaded_file.uri,
+              "mime_type": uploaded_file.mime_type
+          },
+          {"type": "text", "text": """Read all visible component labels and markings on this circuit
+          board. Reply in JSON: {"components": [{"label": val,
+          "location": [y, x]}]}"""}
+      ],
+      tools=[{"type": "code_execution"}]
+  )
+  
+  print(interaction.output_text)
+  ```
+
+  {% /tab %}
+
+  {% tab filename="robotics_circuit_board.js" label="JavaScript" %}
+  ```javascript
+  import { GoogleGenAI } from "@google/genai";
+  
+  const client = new GoogleGenAI();
+  
+  const uploadedFile = await client.files.upload({ file: "circuit_board.jpeg" });
+  
+  const interaction = await client.interactions.create({
+    model: "gemini-robotics-er-2-preview",
+    system_instruction:
+      "Be precise. When JSON is requested, reply with ONLY that JSON (no preface, no code block).",
+    input: [
+      {
+        type: "image",
+        uri: uploadedFile.uri,
+        mime_type: uploadedFile.mimeType,
+      },
+      {
+        type: "text",
+        text: `Read all visible component labels and markings on this circuit
+          board. Reply in JSON: {"components": [{"label": val,
+          "location": [y, x]}]}`,
+      },
+    ],
+    tools: [{ type: "code_execution" }],
+  });
+  
+  console.log(interaction.output_text);
+  ```
+
+  {% /tab %}
+
+{% /tabs %}
+
+![](https://www.gstatic.com/cloud-cms/ff8225012208552392922fd97916c147.png)
+
+## Image annotation  {% id="image-annotation" %}
+
+The following example demonstrates how to use code execution to annotate an
+image (e.g., drawing arrows for disposal instructions) and return the modified
+image.
+
+{% tabs %}
+  {% tab filename="robotics_annotation.py" label="Python" %}
+  ```python
+  from google import genai
+  
+  client = genai.Client()
+  
+  # Load your image
+  uploaded_file = client.files.upload(file="sorting.jpeg")
+  
+  prompt = """
+  Look at this image and return it as an annotated version using arrows of
+  different colors to represent which items should go in which bins for
+  disposal. You must return the final image to the API caller.
+  """
+  
+  interaction = client.interactions.create(
+      model="gemini-robotics-er-2-preview",
+      input=[
+          {
+              "type": "image",
+              "uri": uploaded_file.uri,
+              "mime_type": uploaded_file.mime_type
+          },
+          {"type": "text", "text": prompt}
+      ],
+      tools=[{"type": "code_execution"}]
+  )
+  
+  print(interaction.output_text)
+  ```
+
+  {% /tab %}
+
+  {% tab filename="robotics_annotation.js" label="JavaScript" %}
+  ```javascript
+  import { GoogleGenAI } from "@google/genai";
+  
+  const client = new GoogleGenAI();
+  
+  // Load your image
+  const uploadedFile = await client.files.upload({ file: "sorting.jpeg" });
+  
+  const prompt = `
+  Look at this image and return it as an annotated version using arrows of
+  different colors to represent which items should go in which bins for
+  disposal. You must return the final image to the API caller.
+  `;
+  
+  const interaction = await client.interactions.create({
+    model: "gemini-robotics-er-2-preview",
+    input: [
+      {
+        type: "image",
+        uri: uploadedFile.uri,
+        mime_type: uploadedFile.mimeType,
+      },
+      { type: "text", text: prompt },
+    ],
+    tools: [{ type: "code_execution" }],
+  });
+  
+  console.log(interaction.output_text);
+  ```
+
+  {% /tab %}
+
+{% /tabs %}
+
+The following is an example image input.
+
+![](https://www.gstatic.com/cloud-cms/d0fa4b3ba6a7af62eb10a2130cee364c.png)
+
+The model output would be similar to the following:
+
+```none
+The annotated image shows the suggested disposal locations for the items on the table:
+- **Green bin (Compost/Organic)**: Green chili, red chili, grapes, and cherries.
+- **Blue bin (Recycling)**: Yellow crushed can and plastic container.
+- **Black bin (Trash)**: Chocolate bar wrapper, Welch's packet, and white tissue.
+```
+
+## What's next  {% id="whats-next" %}
+
+*   [Task orchestration](/docs/robotics-orchestration) — long-horizon tasks with custom robot APIs.
+*   [Robotics with streaming](/docs/robotics-streaming) — real-time bidirectional streaming (Gemini Robotics ER 2 only).
+*   [Video understanding](/docs/robotics-video-progress) — moment finding and progress classification (Gemini Robotics ER 2 only).
+
+> ## AI Agent Context
+> - Full documentation index: https://aistudio.google.com/llms.txt
+> - Gemini Docs MCP server (consistent live info): https://gemini-api-docs-mcp.dev
+> - Coding agent skills & setup guide: https://aistudio.google.com/docs/coding-agents.md
+> - Step-by-step agent setup instructions: https://aistudio.google.com/docs/agent-setup-prompt.md
+
+# Task orchestration
+
+Gemini Robotics ER models can plan tasks and reason about space inferring
+which actions to take and which objects to move to complete a goal. This page
+shows an example for [driving a pick-and-place](/docs/robotics-orchestration#calling-custom-robot-api)
+operation through a custom robot API to orchestrate the task of placing an item
+into a bowl. This example uses the standard Gemini ER 2 model, for a streaming
+example, see the [Gemini ER 2 Streaming guide](/docs/robotics-streaming).
+
+For full runnable code, see the
+[Robotics cookbook](https://github.com/google-gemini/robotics-samples/blob/main/Getting%20Started/gemini_robotics_er.ipynb).
+
+## Using a custom robot API  {% id="calling-custom-robot-api" %}
+
+This example demonstrates task orchestration with a custom robot API. It
+introduces a mock API designed for a pick-and-place operation. The task is to
+pick up a blue block and place it in an orange bowl:
+
+![](https://www.gstatic.com/cloud-cms/72b8ac1bd64a03b5aba649473997ecba.png)
+
+This example uses the following mock robot API:
+
+{% tabs %}
+  {% tab filename="robotics_orchestration.py" label="Python" %}
+  ```python
+  def move(x, y, high):
+    print(f"Mock Robot: Moving to coordinates: {x}, {y}, {'high above table' if high else 'down at table level'}")
+  
+  def setGripperState(opened):
+    print(f"Mock Robot: {'Opening gripper' if opened else 'Closing gripper'}")
+  
+  robot_origin_y = 300
+  robot_origin_x = 500
+  
+  move_function = {
+      "type": "function",
+      "name": "move",
+      "description": "Moves the arm to the given coordinates.",
+      "parameters": {
+          "type": "object",
+          "properties": {
+              "x": {"type": "integer", "description": "X coordinate relative to the origin"},
+              "y": {"type": "integer", "description": "Y coordinate relative to the origin"},
+              "high": {"type": "boolean", "description": "Set to True to lift the robot arm above the scene for avoiding obstacles. Set to False to place the gripper on the surface."}
+          },
+          "required": ["x", "y", "high"]
+      }
+  }
+  
+  set_gripper_state_function = {
+      "type": "function",
+      "name": "setGripperState",
+      "description": "Opens or closes the robot's gripper.",
+      "parameters": {
+          "type": "object",
+          "properties": {
+              "opened": {"type": "boolean", "description": "True opens the gripper, False closes the gripper."}
+          },
+          "required": ["opened"]
+      }
+  }
+  ```
+
+  {% /tab %}
+
+  {% tab filename="robotics_orchestration.js" label="JavaScript" %}
+  ```javascript
+  import * as fs from "node:fs";
+  import { GoogleGenAI } from "@google/genai";
+  
+  const client = new GoogleGenAI();
+  const MODEL_ID = "gemini-robotics-er-2-preview";
+  
+  function move({ x, y, high }) {
+    console.log(
+      `Mock Robot: Moving to coordinates: ${x}, ${y}, ${
+        high ? "high above table" : "down at table level"
+      }`
+    );
+  }
+  
+  function setGripperState({ opened }) {
+    console.log(`Mock Robot: ${opened ? "Opening gripper" : "Closing gripper"}`);
+  }
+  
+  const robotOriginY = 300;
+  const robotOriginX = 500;
+  
+  const moveFunction = {
+    type: "function",
+    name: "move",
+    description: "Moves the arm to the given coordinates.",
+    parameters: {
+      type: "object",
+      properties: {
+        x: { type: "integer", description: "X coordinate relative to the origin" },
+        y: { type: "integer", description: "Y coordinate relative to the origin" },
+        high: {
+          type: "boolean",
+          description:
+            "Set to True to lift the robot arm above the scene for avoiding obstacles. Set to False to place the gripper on the surface.",
+        },
+      },
+      required: ["x", "y", "high"],
+    },
+  };
+  
+  const setGripperStateFunction = {
+    type: "function",
+    name: "setGripperState",
+    description: "Opens or closes the robot's gripper.",
+    parameters: {
+      type: "object",
+      properties: {
+        opened: {
+          type: "boolean",
+          description: "True opens the gripper, False closes the gripper.",
+        },
+      },
+      required: ["opened"],
+    },
+  };
+  ```
+
+  {% /tab %}
+
+{% /tabs %}
+
+The following example sends the prompt and image to the model with the tool
+definitions. It then runs an agentic loop: after each model response, it
+executes any requested function calls (`move`, `setGripperState`), returns the
+results back to the model using `previous_interaction_id`, and repeats until the
+model stops calling functions or the step limit is reached.
+
+{% tabs %}
+  {% tab filename="robotics_orchestration_loop.py" label="Python" %}
+  ```python
+  prompt = (
+      "You are a robotic arm with six degrees-of-freedom. "
+      f"The origin point for calculating the moves is at normalized point y={robot_origin_y}, x={robot_origin_x}. "
+      "Use this as the new (0,0) for calculating moves, allowing x and y to be negative.\n\n"
+      "Find the blue block and the orange bowl. Calculate their coordinates relative to the origin.\n"
+      "Perform a pick and place operation where you pick up the blue block and place it into the orange bowl. "
+      "Call the appropriate sequence of functions to complete this operation."
+  )
+  
+  # 1. Initial Interaction
+  interaction = client.interactions.create(
+      model=MODEL_ID,
+      input=[{"type": "user_input", "content": [
+          {"type": "image", "data": img_b64, "mime_type": "image/png"},
+          {"type": "text", "text": prompt}
+      ]}],
+      tools=[move_function, set_gripper_state_function],
+      generation_config={"thinking_level": "low"}
+  )
+  
+  print("\n--- Executing Orchestrated Plan ---")
+  
+  max_steps = 15 # Safety limit to prevent infinite loops
+  step_count = 0
+  
+  # 2. The Agentic Loop
+  while step_count < max_steps:
+      step_count += 1
+  
+      # Check if the model wants to call any functions
+      tool_calls = [step for step in interaction.steps if step.type == "function_call"]
+  
+      if not tool_calls:
+          # If no tools were called, the model is finished with the sequence
+          print("Sequence complete.")
+          if interaction.output_text:
+              print(f"Model Summary: {interaction.output_text}")
+          break
+  
+      function_results = []
+  
+      for step in tool_calls:
+          function_name = step.name
+          arguments = step.arguments
+  
+          # Execute the mock function
+          if function_name == "move":
+              move(**arguments)
+          elif function_name == "setGripperState":
+              setGripperState(**arguments)
+          else:
+              print(f"Unknown function: {function_name}")
+  
+          # 3. Create a result object to tell the model the function succeeded
+          function_results.append({
+              "type": "function_result",
+              "name": step.name,
+              "call_id": step.id,
+              "result": [{"type": "text", "text": '{"status": "success"}'}]
+          })
+  
+      # 4. Send the results back to the model, passing previous_interaction_id
+      # so it remembers the conversation history and generates the NEXT step
+      interaction = client.interactions.create(
+          model=MODEL_ID,
+          previous_interaction_id=interaction.id,
+          tools=[move_function, set_gripper_state_function],
+          input=function_results,
+          generation_config={"thinking_level": "low"},
+      )
+  ```
+
+  {% /tab %}
+
+  {% tab filename="robotics_orchestration_loop.js" label="JavaScript" %}
+  ```javascript
+  const imgB64 = fs.readFileSync("robot-api-example.png", { encoding: "base64" });
+  
+  const prompt =
+    "You are a robotic arm with six degrees-of-freedom. " +
+    `The origin point for calculating the moves is at normalized point y=${robotOriginY}, x=${robotOriginX}. ` +
+    "Use this as the new (0,0) for calculating moves, allowing x and y to be negative.\n\n" +
+    "Find the blue block and the orange bowl. Calculate their coordinates relative to the origin.\n" +
+    "Perform a pick and place operation where you pick up the blue block and place it into the orange bowl. " +
+    "Call the appropriate sequence of functions to complete this operation.";
+  
+  // 1. Initial Interaction
+  let interaction = await client.interactions.create({
+    model: MODEL_ID,
+    input: [
+      {
+        type: "user_input",
+        content: [
+          { type: "image", data: imgB64, mime_type: "image/png" },
+          { type: "text", text: prompt },
+        ],
+      },
+    ],
+    tools: [moveFunction, setGripperStateFunction],
+    generation_config: { thinking_level: "low" },
+  });
+  
+  console.log("\n--- Executing Orchestrated Plan ---");
+  
+  const maxSteps = 15; // Safety limit to prevent infinite loops
+  let stepCount = 0;
+  
+  // 2. The Agentic Loop
+  while (stepCount < maxSteps) {
+    stepCount += 1;
+  
+    // Check if the model wants to call any functions
+    const toolCalls = (interaction.steps || []).filter(
+      (step) => step.type === "function_call"
+    );
+  
+    if (toolCalls.length === 0) {
+      // If no tools were called, the model is finished with the sequence
+      console.log("Sequence complete.");
+      if (interaction.output_text) {
+        console.log(`Model Summary: ${interaction.output_text}`);
+      }
+      break;
+    }
+  
+    const functionResults = [];
+  
+    for (const step of toolCalls) {
+      const functionName = step.name;
+      const args = step.arguments;
+  
+      // Execute the mock function
+      if (functionName === "move") {
+        move(args);
+      } else if (functionName === "setGripperState") {
+        setGripperState(args);
+      } else {
+        console.log(`Unknown function: ${functionName}`);
+      }
+  
+      // 3. Create a result object to tell the model the function succeeded
+      functionResults.push({
+        type: "function_result",
+        name: step.name,
+        call_id: step.id,
+        result: [{ type: "text", text: '{"status": "success"}' }],
+      });
+    }
+  
+    // 4. Send the results back to the model, passing previous_interaction_id
+    // so it remembers the conversation history and generates the NEXT step
+    interaction = await client.interactions.create({
+      model: MODEL_ID,
+      previous_interaction_id: interaction.id,
+      tools: [moveFunction, setGripperStateFunction],
+      input: functionResults,
+      generation_config: { thinking_level: "low" },
+    });
+  }
+  ```
+
+  {% /tab %}
+
+{% /tabs %}
+
+The following shows a possible output of the model based on the prompt and
+the mock robot API. The output includes the output of the robot
+function calls that the model sequenced together.
+
+```none
+--- Executing Orchestrated Plan ---
+Mock Robot: Opening gripper
+Mock Robot: Moving to coordinates: 160, 440, high above table
+Mock Robot: Moving to coordinates: 160, 440, down at table level
+Mock Robot: Closing gripper
+Mock Robot: Moving to coordinates: 160, 440, high above table
+Mock Robot: Moving to coordinates: -250, 60, high above table
+Mock Robot: Moving to coordinates: -250, 60, down at table level
+Mock Robot: Opening gripper
+Mock Robot: Moving to coordinates: -250, 60, high above table
+Sequence complete.
+Model Summary: I have completed the task of picking up the blue block and placing it into the orange bowl.
+```
+
+## What's next  {% id="whats-next" %}
+
+*   [Robotics with streaming](/docs/robotics-streaming) — real-time streaming with function calling (Gemini Robotics ER 2 only).
+*   [Video understanding](/docs/robotics-video-progress) — track task progress from video (ER 2 only).
+*   [Spatial reasoning](/docs/robotics-spatial) — pointing, tracking, and bounding box examples.
+
+> ## AI Agent Context
+> - Full documentation index: https://aistudio.google.com/llms.txt
+> - Gemini Docs MCP server (consistent live info): https://gemini-api-docs-mcp.dev
+> - Coding agent skills & setup guide: https://aistudio.google.com/docs/coding-agents.md
+> - Step-by-step agent setup instructions: https://aistudio.google.com/docs/agent-setup-prompt.md
+
+# Robotics with streaming
+
+{% callout type="note" %}
+  Robotics with streaming requires `gemini-robotics-er-2-streaming-preview`.
+  It is not available on ER 1.6 or the standard `gemini-robotics-er-2-preview`
+  model endpoint.
+
+{% /callout %}
+
+The `gemini-robotics-er-2-streaming-preview` model endpoint exposes a dedicated
+streaming endpoint that integrates with the [Live API](/docs/live-api/get-started-sdk),
+enabling real-time, bidirectional interaction between your application and the
+robot. This makes it suited for agents that need fast feedback loops and
+reactive responses to the environment.
+
+{% button href="https://aistudio.google.com/prompts/new_chat?model=gemini-robotics-er-2-streaming-preview" variant="ais" %}Try in Google AI Studio{% /button %}
+
+{% button href="https://github.com/google-gemini/robotics-samples/tree/main/live-api" icon="north_east" variant="primary" %}Clone example apps from GitHub{% /button %}
+
+## Use cases  {% id="use-cases" %}
+
+*   **Multi-robot coordination**: Multiple robots that communicate task state
+    and delegate subtasks through a shared session.
+*   **Continuous monitoring**: Robots that observe a scene and trigger actions
+    when specific events occur, such as a container reaching a fill level.
+*   **Warehouse and logistics**: Pick-and-pack agents that verify items
+    visually, track packing progress, and recover from errors.
+
+## Technical specifications  {% id="technical-specifications" %}
+
+The following table outlines the technical specifications for the Live API:
+
+| Category | Details |
+| :--- | :--- |
+| Input modalities | Audio (raw 16-bit PCM audio, 16kHz, little-endian), images (JPEG <= 1FPS), text |
+| Output modalities | Text |
+| Protocol | Stateful WebSocket connection (WSS) |
+
+## Build an agentic setup  {% id="how-it-works" %}
+
+Every robotics agent built on the Live API follows three steps:
+
+1.  **Declare robot capabilities as tools.** Each action the robot can perform —
+    navigate, grasp, speak — becomes a function declaration with a name,
+    description, and parameter schema. Physical actions must use
+    `"behavior": "BLOCKING"` so the model waits for the robot to finish before
+    choosing the next step.
+2.  **Stream multimodal input into a persistent session.** Open a `live.connect`
+    session and keep it open for the life of the task. Send video frames, audio,
+    or text as they arrive from your robot's sensors.
+3.  **Handle tool calls in a receive loop.** Each time the model selects an
+    action, it sends a `tool_call` message. Your receive loop executes the
+    function against your robot SDK and sends back a `tool_response`. The session
+    stays open, and the model picks the next action based on the result.
+
+{% callout type="note" %}
+  Only blocking function calls are supported when using the Live API for
+  robotics. See the [Live API tools guide](/docs/live-api/tools) for
+  details.
+
+{% /callout %}
+
+The following sections show how to apply these steps to three common patterns:
+a baseline agent loop, proactive scene monitoring with a heartbeat, and routing
+speech through TTS as a tool.
+
+## Orchestrate a robot through function calling  {% id="orchestrate-robot" %}
+
+The following example shows all three steps wired together.
+
+Step 1 — tool definitions — declares robot capabilities as function
+declarations. The `navigate` function uses `"behavior": "BLOCKING"` so the
+model waits for the robot to reach the waypoint before calling another tool.
+Add more function declarations in the same list to expose additional robot
+capabilities.
+
+Step 2 — input helpers — shows three functions that stream different modality
+inputs into the session: `send_text` (`sendText`) for commands, `send_image`
+(`sendImage`) for camera frames with an optional text prompt, and `send_audio`
+(`sendAudio`) for raw PCM audio from a microphone.
+
+Step 3 — the receive loop — runs concurrently and handles two kinds of messages:
+`server_content` messages (the model's text output) and `tool_call` messages
+(the model requesting a robot action). When a tool call arrives, the loop calls
+`execute_tool` (`executeTool`) — a stub you replace with your real robot SDK —
+then sends back a `tool_response` so the model can select the next action.
+
+{% tabs %}
+  {% tab filename="robotics_streaming.py" label="Python" %}
+  ```python
+  import asyncio
+  from google import genai
+  from google.genai import types
+  
+  MODEL = "gemini-robotics-er-2-streaming-preview"
+  
+  # ── Tool definitions ─────────────────────────────────────────────────────────
+  tools = [
+     {
+         "function_declarations": [
+             {
+                 "name": "navigate",
+                 "description": "Navigate the robot to a named waypoint.",
+                 "behavior": "BLOCKING",
+                 "parameters": {
+                     "type": "OBJECT",
+                     "properties": {"name": {"type": "STRING"}},
+                     "required": ["name"],
+                 },
+             },
+             # Add more function definitions here
+         ]
+     }
+  ]
+  
+  # ── Stub tool executor (replace with real robot SDK calls) ───────────────────
+  def execute_tool(name: str, args: dict) -> dict:
+     print(f"  [Tool] {name}({args})")
+     return {"status": "success"}
+  
+  # ── Input helpers ────────────────────────────────────────────────────────────
+  def send_text(session, text: str):
+     """Send a text turn."""
+     return session.send_client_content(
+         turns=types.Content(role="user", parts=[types.Part(text=text)]),
+         turn_complete=True,
+     )
+  
+  def send_image(session, image_bytes: bytes, prompt: str = ""):
+     """Send a JPEG image with an optional text prompt."""
+     parts = [
+         types.Part(
+             inline_data=types.Blob(data=image_bytes, mime_type="image/jpeg")
+         )
+     ]
+     if prompt:
+         parts.append(types.Part(text=prompt))
+     return session.send_client_content(
+         turns=types.Content(role="user", parts=parts),
+         turn_complete=True,
+     )
+  
+  def send_audio(session, audio_chunk: bytes):
+     """Stream a chunk of raw PCM audio (16-bit, 16 kHz, mono)."""
+     return session.send_realtime_input(
+         media=types.Blob(data=audio_chunk, mime_type="audio/pcm;rate=16000")
+     )
+  
+  # ── Receive loop ─────────────────────────────────────────────────────────────
+  async def receive_loop(session):
+     """Print model text and handle tool calls until the session ends."""
+     async for message in session.receive():
+         if message.server_content:
+             sc = message.server_content
+             if sc.model_turn and sc.model_turn.parts:
+                 for part in sc.model_turn.parts:
+                     if part.text:
+                         print(f"Model: {part.text}", end="", flush=True)
+             if sc.turn_complete:
+                 print("\n[Turn Complete]")
+         elif message.tool_call:
+             responses = []
+             for call in message.tool_call.function_calls:
+                 print(f"\n[Tool Call] {call.name}({call.args})")
+                 result = execute_tool(call.name, call.args)
+                 responses.append(
+                     types.FunctionResponse(
+                         name=call.name,
+                         response=result,
+                         id=call.id,
+                     )
+                 )
+             await session.send_tool_response(function_responses=responses)
+  
+  # ── Main ─────────────────────────────────────────────────────────────────────
+  async def main():
+     client = genai.Client(api_key=os.environ["GEMINI_API_KEY"], http_options={"api_version": "v1beta"})
+     config = types.LiveConnectConfig(
+         response_modalities=["TEXT"],
+         tools=tools,
+         system_instruction=types.Content(
+             parts=[types.Part(text="You are a robot controller. Use tools to execute commands.")]
+         ),
+     )
+     async with client.aio.live.connect(model=MODEL, config=config) as session:
+         recv_task = asyncio.create_task(receive_loop(session))
+         # Connect robot perception callbacks and user inputs to the helpers above.
+         recv_task.cancel()
+  
+  asyncio.run(main())
+  ```
+
+  {% /tab %}
+
+  {% tab filename="robotics_streaming.js" label="JavaScript" %}
+  ```javascript
+  import { GoogleGenAI, Modality, Behavior, Type } from "@google/genai";
+  
+  const MODEL = "gemini-robotics-er-2-streaming-preview";
+  
+  // ── Tool definitions ─────────────────────────────────────────────────────────
+  const tools = [
+    {
+      functionDeclarations: [
+        {
+          name: "navigate",
+          description: "Navigate the robot to a named waypoint.",
+          behavior: Behavior.BLOCKING,
+          parameters: {
+            type: Type.OBJECT,
+            properties: { name: { type: Type.STRING } },
+            required: ["name"],
+          },
+        },
+        // Add more function definitions here
+      ],
+    },
+  ];
+  
+  // ── Stub tool executor (replace with real robot SDK calls) ───────────────────
+  function executeTool(name, args) {
+    console.log(`  [Tool] ${name}(${JSON.stringify(args)})`);
+    return { status: "success" };
+  }
+  
+  // ── Input helpers ────────────────────────────────────────────────────────────
+  /** Send a text turn. */
+  function sendText(session, text) {
+    session.sendClientContent({
+      turns: [{ role: "user", parts: [{ text }] }],
+      turnComplete: true,
+    });
+  }
+  
+  /** Send a JPEG image with an optional text prompt. */
+  function sendImage(session, imageBytes, prompt = "") {
+    const parts = [
+      {
+        inlineData: {
+          data: Buffer.from(imageBytes).toString("base64"),
+          mimeType: "image/jpeg",
+        },
+      },
+    ];
+    if (prompt) {
+      parts.push({ text: prompt });
+    }
+    session.sendClientContent({
+      turns: [{ role: "user", parts }],
+      turnComplete: true,
+    });
+  }
+  
+  /** Stream a chunk of raw PCM audio (16-bit, 16 kHz, mono). */
+  function sendAudio(session, audioChunk) {
+    session.sendRealtimeInput({
+      audio: {
+        data: Buffer.from(audioChunk).toString("base64"),
+        mimeType: "audio/pcm;rate=16000",
+      },
+    });
+  }
+  
+  // ── Message handler ──────────────────────────────────────────────────────────
+  /** Print model text and handle tool calls until the session ends. */
+  function handleMessage(session, message) {
+    if (message.serverContent) {
+      const sc = message.serverContent;
+      if (sc.modelTurn?.parts) {
+        for (const part of sc.modelTurn.parts) {
+          if (part.text) {
+            process.stdout.write(`Model: ${part.text}`);
+          }
+        }
+      }
+      if (sc.turnComplete) {
+        console.log("\n[Turn Complete]");
+      }
+    } else if (message.toolCall) {
+      const responses = [];
+      for (const call of message.toolCall.functionCalls) {
+        console.log(`\n[Tool Call] ${call.name}(${JSON.stringify(call.args)})`);
+        const result = executeTool(call.name, call.args);
+        responses.push({
+          id: call.id,
+          name: call.name,
+          response: result,
+        });
+      }
+      session.sendToolResponse({ functionResponses: responses });
+    }
+  }
+  
+  // ── Main ─────────────────────────────────────────────────────────────────────
+  async function main() {
+    const ai = new GoogleGenAI({
+      apiKey: process.env.GEMINI_API_KEY,
+      httpOptions: { apiVersion: "v1beta" },
+    });
+    let session;
+    const pendingMessages = [];
+    session = await ai.live.connect({
+      model: MODEL,
+      config: {
+        responseModalities: [Modality.TEXT],
+        tools,
+        systemInstruction: {
+          parts: [
+            { text: "You are a robot controller. Use tools to execute commands." },
+          ],
+        },
+      },
+      callbacks: {
+        onmessage: (message) => {
+          if (session) {
+            handleMessage(session, message);
+          } else {
+            pendingMessages.push(message);
+          }
+        },
+        onerror: (e) => console.error("Error:", e.message),
+      },
+    });
+    for (const message of pendingMessages.splice(0)) {
+      handleMessage(session, message);
+    }
+    // Connect robot perception callbacks and user inputs to the helpers above.
+    session.close();
+  }
+  
+  await main();
+  ```
+
+  {% /tab %}
+
+{% /tabs %}
+
+The receive loop stays active after each tool response. The model constructs
+and revises a long-horizon plan without you encoding the entire action sequence
+in advance.
+
+## Proactive spatial-temporal reasoning  {% id="heartbeat" %}
+
+The Live API streams video in, but video frames alone do
+not trigger a new reasoning turn. Video frames must be accompanied by a
+text or audio prompt to trigger a model response. See
+[Live API capabilities](/docs/live-api/capabilities) for
+more details.
+
+To enable proactive reasoning, implement a **heartbeat**: periodically send the
+latest camera frame followed by a short text prompt that forces the model to
+inspect the scene and make an explicit decision. Video input is rate-limited to
+one frame per second.
+
+### Implement the heartbeat
+
+The heartbeat runs as a separate async task in the same session. It
+opportunistically targets a 1 Hz cadence (matching the video input rate limit)
+while waiting for each turn to complete via `er_turn_done` (`waitForTurnDone`) to avoid interrupting
+in-flight reasoning:
+
+{% tabs %}
+  {% tab filename="robotics_heartbeat.py" label="Python" %}
+  ```python
+  async def heartbeat(session, camera, er_turn_done: asyncio.Event):
+      TARGET_INTERVAL_SEC = 1.0
+  
+      while True:
+          start_time = asyncio.get_running_loop().time()
+  
+          frame = await camera.latest_jpeg()
+          await session.send_realtime_input(
+              video=types.Blob(data=frame, mime_type="image/jpeg")
+          )
+          await session.send_realtime_input(
+              text=(
+                  "[HEARTBEAT] If no task is active, call 'ack' and wait for user"
+                  " input. If a task is active: observe the scene. If the current"
+                  " step is progressing correctly, call 'ack'. If the current step"
+                  " is complete, call 'run_instruction' with the next step. If the"
+                  " overall goal is achieved, call 'reset' and inform the user."
+              )
+          )
+  
+          # Wait for the model to finish responding before sending the next heartbeat
+          await er_turn_done.wait()
+          er_turn_done.clear()
+  
+          # Sleep only the remaining time to maintain ~1 Hz cadence
+          elapsed = asyncio.get_running_loop().time() - start_time
+          remaining = TARGET_INTERVAL_SEC - elapsed
+          if remaining > 0:
+              await asyncio.sleep(remaining)
+  ```
+
+  {% /tab %}
+
+  {% tab filename="robotics_heartbeat.js" label="JavaScript" %}
+  ```javascript
+  let turnDone = false;
+  let resolveTurnDone = null;
+  
+  function waitForTurnDone() {
+    if (turnDone) {
+      turnDone = false;
+      return Promise.resolve();
+    }
+    return new Promise((resolve) => {
+      resolveTurnDone = resolve;
+    });
+  }
+  
+  function onTurnDone() {
+    if (resolveTurnDone) {
+      const resolve = resolveTurnDone;
+      resolveTurnDone = null;
+      resolve();
+    } else {
+      turnDone = true;
+    }
+  }
+  
+  async function heartbeat(session, camera) {
+    const TARGET_INTERVAL_MS = 1000;
+  
+    while (true) {
+      const startTime = Date.now();
+  
+      const frame = await camera.latestJpeg();
+      turnDone = false;
+      session.sendRealtimeInput({
+        video: {
+          data: Buffer.from(frame).toString("base64"),
+          mimeType: "image/jpeg",
+        },
+      });
+      session.sendRealtimeInput({
+        text:
+          "[HEARTBEAT] If no task is active, call 'ack' and wait for user" +
+          " input. If a task is active: observe the scene. If the current" +
+          " step is progressing correctly, call 'ack'. If the current step" +
+          " is complete, call 'run_instruction' with the next step. If the" +
+          " overall goal is achieved, call 'reset' and inform the user.",
+      });
+  
+      // Wait for the model to finish responding before sending the next heartbeat
+      await waitForTurnDone();
+  
+      // Sleep only the remaining time to maintain ~1 Hz cadence
+      const elapsed = Date.now() - startTime;
+      const remaining = TARGET_INTERVAL_MS - elapsed;
+      if (remaining > 0) {
+        await new Promise((resolve) => setTimeout(resolve, remaining));
+      }
+    }
+  }
+  ```
+
+  {% /tab %}
+
+{% /tabs %}
+
+{% callout type="warning" %}
+  Sending a new prompt while the model is generating acts as an interruption
+  (barge-in), which cancels in-flight reasoning and tool calls. If you fire
+  heartbeats on a blind timer without waiting for the previous turn to complete,
+  you may trap the model in a cancellation loop, making it appear unresponsive.
+  See the [Live API guide on interruptions](/docs/live-api/capabilities#interruptions)
+  for more details.
+
+{% /callout %}
+
+### Update the receive loop
+
+To signal when the model has completed its turn, update your receive handler to
+notify the heartbeat:
+
+{% tabs %}
+  {% tab filename="robotics_turn_done.py" label="Python" %}
+  ```python
+  # In receive_loop: signal when the model finishes its turn
+  if sc.turn_complete:
+      er_turn_done.set()
+  ```
+
+  {% /tab %}
+
+  {% tab filename="robotics_turn_done.js" label="JavaScript" %}
+  ```javascript
+  // In handleMessage: signal when the model finishes its turn
+  if (sc.turnComplete) {
+    onTurnDone();
+  }
+  ```
+
+  {% /tab %}
+
+{% /tabs %}
+
+## Audio output through external TTS  {% id="audio-tts" %}
+
+Gemini Robotics ER 2 returns text. Your application routes completed responses
+to a separate TTS provider (such as
+[Gemini TTS](/docs/speech-generation)) via an injected callback.
+This keeps speech latency, voice selection, and interruption behavior under your
+control, and lets you swap TTS backends without changing agent logic.
+
+You can also declare TTS as a tool so the model treats "say something" the same
+as "move the arm." Add the following function declaration to your `tools` list
+from the first section:
+
+{% tabs %}
+  {% tab filename="robotics_tts_tool.py" label="Python" %}
+  ```python
+  TOOLS = [
+      {
+          "name": "send_message",
+          "description": (
+              "Speak a message aloud via TTS, then deliver it to the"
+              " specified target. Use target='user' to speak directly"
+              " to the user, or a peer agent name (e.g., 'duo') to"
+              " communicate with another robot."
+          ),
+          "parameters": {
+              "type": "object",
+              "properties": {
+                  "target": {
+                      "type": "string",
+                      "description": "Recipient: 'user' or a peer agent name.",
+                  },
+                  "message": {
+                      "type": "string",
+                      "description": "The message to speak and deliver.",
+                  },
+              },
+              "required": ["target", "message"],
+          },
+      },
+  ]
+  ```
+
+  {% /tab %}
+
+  {% tab filename="robotics_tts_tool.js" label="JavaScript" %}
+  ```javascript
+  // Add to functionDeclarations in the tools array above:
+  const sendMessageDeclaration = {
+    name: "send_message",
+    description:
+      "Speak a message aloud via TTS, then deliver it to the" +
+      " specified target. Use target='user' to speak directly" +
+      " to the user, or a peer agent name (e.g., 'duo') to" +
+      " communicate with another robot.",
+    behavior: Behavior.BLOCKING,
+    parameters: {
+      type: Type.OBJECT,
+      properties: {
+        target: {
+          type: Type.STRING,
+          description: "Recipient: 'user' or a peer agent name.",
+        },
+        message: {
+          type: Type.STRING,
+          description: "The message to speak and deliver.",
+        },
+      },
+      required: ["target", "message"],
+    },
+  };
+  ```
+
+  {% /tab %}
+
+{% /tabs %}
+
+By wrapping TTS in a function declaration, the model handles speech through the
+same tool-call path as any other robot action. Your application fulfills the
+call with an injected callback.
+
+## Examples on GitHub  {% id="full-examples" %}
+
+For full working examples including the Spot robot snack-fetch demo and Tinybot
+pan-tilt hello world, see
+[Robotics Live API examples](https://github.com/google-gemini/robotics-samples/tree/main/live-api).
+
+## What's next  {% id="whats-next" %}
+
+*   [Video understanding](/docs/robotics-video-progress) — moment finding and progress classification.
+*   [Task orchestration](/docs/robotics-orchestration) — long-horizon tasks without streaming.
+*   [Live API overview](/docs/live-api/get-started-sdk) — full Live API documentation.
+
+> ## AI Agent Context
+> - Full documentation index: https://aistudio.google.com/llms.txt
+> - Gemini Docs MCP server (consistent live info): https://gemini-api-docs-mcp.dev
+> - Coding agent skills & setup guide: https://aistudio.google.com/docs/coding-agents.md
+> - Step-by-step agent setup instructions: https://aistudio.google.com/docs/agent-setup-prompt.md
+
+# Video understanding
+
+{% callout type="note" %}
+  Video understanding requires Gemini Robotics ER 2
+  (`gemini-robotics-er-2-preview`). It is not available on ER 1.6.
+
+{% /callout %}
+
+Gemini Robotics ER 2 can track task progress from continuous video feeds using
+two capabilities:
+
+*   Moment finding: identifies the precise timestamp where a key event occurs.
+*   Progress classification: assigns each video to one of five completion
+    brackets (0–20%, 20–40%, 40–60%, 60–80%, 80–100%).
+
+## Moment finding  {% id="moment-finding" %}
+
+Moment finding identifies the exact video frame where a critical event occurs —
+for example, when a cup is full or a knot is tied. Robots use this to verify
+success, sequence steps, and trigger corrections.
+
+The following example prompt asks the model to identify the completion moment
+for a given task in a video:
+
+{% tabs %}
+  {% tab filename="robotics_moment_finding.py" label="Python" %}
+  ```python
+  from google import genai
+  
+  client = genai.Client()
+  
+  uploaded_file = client.files.upload(file="task_video.mp4")
+  
+  prompt = """
+  At what timestamp (in seconds) does the task reach successful completion?
+  Return a JSON object: {"completion_time_seconds": <float>}.
+  If the task is not completed, return {"completion_time_seconds": null}.
+  """
+  
+  interaction = client.interactions.create(
+      model="gemini-robotics-er-2-preview",
+      input=[
+          {
+              "type": "video",
+              "uri": uploaded_file.uri,
+              "mime_type": uploaded_file.mime_type
+          },
+          {"type": "text", "text": prompt}
+      ],
+  )
+  
+  print(interaction.output_text)
+  ```
+
+  {% /tab %}
+
+  {% tab filename="robotics_moment_finding.js" label="JavaScript" %}
+  ```javascript
+  import { GoogleGenAI } from "@google/genai";
+  
+  const client = new GoogleGenAI();
+  
+  let uploadedFile = await client.files.upload({ file: "task_video.mp4" });
+  while (uploadedFile.state === "PROCESSING") {
+    await new Promise((resolve) => setTimeout(resolve, 5000));
+    uploadedFile = await client.files.get({ name: uploadedFile.name });
+  }
+  if (uploadedFile.state === "FAILED") {
+    throw new Error("Video processing failed.");
+  }
+  
+  const prompt = `
+  At what timestamp (in seconds) does the task reach successful completion?
+  Return a JSON object: {"completion_time_seconds": <float>}.
+  If the task is not completed, return {"completion_time_seconds": null}.
+  `;
+  
+  const interaction = await client.interactions.create({
+    model: "gemini-robotics-er-2-preview",
+    input: [
+      {
+        type: "video",
+        uri: uploadedFile.uri,
+        mime_type: uploadedFile.mimeType,
+      },
+      { type: "text", text: prompt },
+    ],
+  });
+  
+  console.log(interaction.output_text);
+  ```
+
+  {% /tab %}
+
+{% /tabs %}
+
+The following shows example frames from a moment-finding video, with the
+model identifying the task completion timestamp:
+
+![](https://www.gstatic.com/cloud-cms/0d2c507f7f0c9e70b859bd31bf829b9e.png)
+
+## Progress classification  {% id="progress-classification" %}
+
+Progress classification assigns a video to one of five completion brackets:
+0–20%, 20–40%, 40–60%, 60–80%, or 80–100%. This gives robots real-time
+situational awareness so they can adjust actions or retry failed steps without
+restarting an entire workflow.
+
+The following example prompt asks the model to classify the current progress
+level from a video:
+
+{% tabs %}
+  {% tab filename="robotics_progress_classification.py" label="Python" %}
+  ```python
+  from google import genai
+  
+  client = genai.Client()
+  
+  uploaded_file = client.files.upload(file="task_video.mp4")
+  
+  prompt = """
+  Watch this video and classify the task progress level at the final frame.
+  Return a JSON object with the progress bracket:
+  {"progress_level": "0-20" | "20-40" | "40-60" | "60-80" | "80-100"}.
+  """
+  
+  interaction = client.interactions.create(
+      model="gemini-robotics-er-2-preview",
+      input=[
+          {
+              "type": "video",
+              "uri": uploaded_file.uri,
+              "mime_type": uploaded_file.mime_type
+          },
+          {"type": "text", "text": prompt}
+      ],
+  )
+  
+  print(interaction.output_text)
+  ```
+
+  {% /tab %}
+
+  {% tab filename="robotics_progress_classification.js" label="JavaScript" %}
+  ```javascript
+  import { GoogleGenAI } from "@google/genai";
+  
+  const client = new GoogleGenAI();
+  
+  let uploadedFile = await client.files.upload({ file: "task_video.mp4" });
+  while (uploadedFile.state === "PROCESSING") {
+    await new Promise((resolve) => setTimeout(resolve, 5000));
+    uploadedFile = await client.files.get({ name: uploadedFile.name });
+  }
+  if (uploadedFile.state === "FAILED") {
+    throw new Error("Video processing failed.");
+  }
+  
+  const prompt = `
+  Watch this video and classify the task progress level at the final frame.
+  Return a JSON object with the progress bracket:
+  {"progress_level": "0-20" | "20-40" | "40-60" | "60-80" | "80-100"}.
+  `;
+  
+  const interaction = await client.interactions.create({
+    model: "gemini-robotics-er-2-preview",
+    input: [
+      {
+        type: "video",
+        uri: uploadedFile.uri,
+        mime_type: uploadedFile.mimeType,
+      },
+      { type: "text", text: prompt },
+    ],
+  });
+  
+  console.log(interaction.output_text);
+  ```
+
+  {% /tab %}
+
+{% /tabs %}
+
+The following shows example frames from a progress classification video, with
+the model assigning a progress bracket:
+
+![](https://www.gstatic.com/cloud-cms/4c93b6e1b473ca3307b8ceeaabef7e63.png)
+
+## Examples  {% id="full-examples" %}
+
+For full runnable examples including multi-step task tracking, see the
+[Robotics cookbook](https://github.com/google-gemini/robotics-samples/blob/main/Getting%20Started/gemini_robotics_er.ipynb).
+
+## What's next  {% id="whats-next" %}
+
+*   [Live API for robotics](/docs/robotics-streaming) — real-time bidirectional streaming.
+*   [Task orchestration](/docs/robotics-orchestration) — long-horizon tasks with spatial reasoning.
+*   [Gemini Robotics ER overview](/docs/robotics-overview) — model comparison and capabilities.
+
+> ## AI Agent Context
+> - Full documentation index: https://aistudio.google.com/llms.txt
+> - Gemini Docs MCP server (consistent live info): https://gemini-api-docs-mcp.dev
+> - Coding agent skills & setup guide: https://aistudio.google.com/docs/coding-agents.md
+> - Step-by-step agent setup instructions: https://aistudio.google.com/docs/agent-setup-prompt.md
+
+# Text generation
+
+The Gemini API can generate text output from text, images, video, and audio
+inputs. For guidance on picking the right model for your task, see [Choosing a model](/docs/choosing-a-model).
+
+Here's a basic example:
+
+{% tabs %}
+  {% tab label="Python" %}
+  ```python
+  from google import genai
+  
+  client = genai.Client()
+  
+  interaction = client.interactions.create(
+      model="gemini-4-hydrogen",
+      input="How does AI work?"
+  )
+  print(interaction.output_text)
+  ```
+
+  {% /tab %}
+
+  {% tab label="JavaScript" %}
+  ```javascript
+  import { GoogleGenAI } from "@google/genai";
+  
+  const ai = new GoogleGenAI({});
+  
+  async function main() {
+    const interaction = await ai.interactions.create({
+      model: "gemini-4-hydrogen",
+      input: "How does AI work?",
+    });
+    console.log(interaction.output_text);
+  }
+  
+  await main();
+  ```
+
+  {% /tab %}
+
+  {% tab label="Java" %}
+  ```java
+  import com.google.genai.Client;
+  import com.google.genai.gaos.models.interactions.CreateModelInteraction;
+  import com.google.genai.gaos.models.interactions.Interaction;
+  import com.google.genai.gaos.models.interactions.InteractionsInput;
+  import com.google.genai.gaos.models.interactions.Model;
+  import com.google.genai.gaos.models.operations.CreateInteractionRequestBody;
+  
+  Client client = new Client();
+  
+  CreateModelInteraction params =
+      CreateModelInteraction.builder()
+          .model(Model.of("gemini-4-hydrogen"))
+          .input(InteractionsInput.of("How does AI work?"))
+          .build();
+  
+  Interaction interaction =
+      client.interactions.create(CreateInteractionRequestBody.of(params)).interaction().get();
+  
+  System.out.println(interaction.outputText().orElse(""));
+  ```
+
+  {% /tab %}
+
+  {% tab label="Go" %}
+  ```go
+  package main
+  
+  import (
+      "context"
+      "fmt"
+      "log"
+  
+      "google.golang.org/genai"
+      "google.golang.org/genai/interactions/models/interactions"
+      "google.golang.org/genai/interactions/models/operations"
+  )
+  
+  func main() {
+      ctx := context.Background()
+      client, err := genai.NewClient(ctx, nil)
+      if err != nil {
+          log.Fatal(err)
+      }
+  
+      res, err := client.Interactions.Create(ctx, operations.CreateInteractionRequest{
+          Body: operations.NewCreateInteractionRequestBody(interactions.CreateModelInteraction{
+              Model: interactions.Model("gemini-4-hydrogen"),
+              Input: interactions.NewInteractionsInput("How does AI work?"),
+          }),
+      })
+      if err != nil {
+          log.Fatal(err)
+      }
+  
+      if res.Interaction.OutputText != nil {
+          fmt.Println(*res.Interaction.OutputText)
+      }
+  }
+  ```
+
+  {% /tab %}
+
+  {% tab label="REST" %}
+  ```shell
+  curl -X POST "https://generativelanguage.googleapis.com/v1beta/interactions" \
+    -H "x-goog-api-key: $GEMINI_API_KEY" \
+    -H 'Content-Type: application/json' \
+    -H "Api-Revision: 2026-05-20" \
+    -d '{
+      "model": "gemini-4-hydrogen",
+      "input": "How does AI work?"
+    }'
+  ```
+
+  {% /tab %}
+
+  {% tab label="CLI" %}
+  ```bash
+  gemini-api generate "How does AI work?"
+  ```
+
+  {% /tab %}
+
+{% /tabs %}
+
+The Google GenAI SDKs provide convenience properties directly
+on the returned `Interaction` object to access the model's response.
+
+The most common helper is **`interaction.output_text`** (String), which returns
+the last text blocks in the model's response. If the response is split
+across multiple consecutive `TextContent` blocks, it automatically joins them.
+Note that `.output_text` does not include earlier text blocks separated by
+non-text content (such as thoughts, images, audio, or tool calls). For complex
+or interleaved multimodal responses, you must manually iterate over `steps`
+instead.
+
+## Thinking with Gemini  {% id="thinking-with-gemini" %}
+
+Gemini models often have ["thinking"](/docs/thinking)
+enabled by default which allows the model to reason before responding to a
+request.
+
+Each model supports different thinking configurations which gives you control
+over cost, latency, and intelligence. For more details, see the
+[thinking guide](/docs/thinking#thinking-levels).
+
+{% tabs %}
+  {% tab label="Python" %}
+  ```python
+  from google import genai
+  
+  client = genai.Client()
+  
+  interaction = client.interactions.create(
+      model="gemini-4-hydrogen",
+      input="How does AI work?",
+      generation_config={
+          "thinking_level": "high"
+      }
+  )
+  print(interaction.output_text)
+  ```
+
+  {% /tab %}
+
+  {% tab label="JavaScript" %}
+  ```javascript
+  import { GoogleGenAI } from "@google/genai";
+  
+  const ai = new GoogleGenAI({});
+  
+  async function main() {
+    const interaction = await ai.interactions.create({
+      model: "gemini-4-hydrogen",
+      input: "How does AI work?",
+      generation_config: {
+        thinking_level: "high",
+      },
+    });
+    console.log(interaction.output_text);
+  }
+  
+  await main();
+  ```
+
+  {% /tab %}
+
+  {% tab label="Java" %}
+  ```java
+  import com.google.genai.Client;
+  import com.google.genai.gaos.models.interactions.CreateModelInteraction;
+  import com.google.genai.gaos.models.interactions.GenerationConfig;
+  import com.google.genai.gaos.models.interactions.Interaction;
+  import com.google.genai.gaos.models.interactions.InteractionsInput;
+  import com.google.genai.gaos.models.interactions.Model;
+  import com.google.genai.gaos.models.interactions.ThinkingLevel;
+  import com.google.genai.gaos.models.operations.CreateInteractionRequestBody;
+  
+  Client client = new Client();
+  
+  CreateModelInteraction params =
+      CreateModelInteraction.builder()
+          .model(Model.of("gemini-4-hydrogen"))
+          .input(InteractionsInput.of("How does AI work?"))
+          .generationConfig(GenerationConfig.builder().thinkingLevel(ThinkingLevel.HIGH).build())
+          .build();
+  
+  Interaction interaction =
+      client.interactions.create(CreateInteractionRequestBody.of(params)).interaction().get();
+  
+  System.out.println(interaction.outputText().orElse(""));
+  ```
+
+  {% /tab %}
+
+  {% tab label="Go" %}
+  ```go
+  package main
+  
+  import (
+      "context"
+      "fmt"
+      "log"
+  
+      "google.golang.org/genai"
+      "google.golang.org/genai/interactions/models/interactions"
+      "google.golang.org/genai/interactions/models/operations"
+  )
+  
+  func main() {
+      ctx := context.Background()
+      client, err := genai.NewClient(ctx, nil)
+      if err != nil {
+          log.Fatal(err)
+      }
+  
+      res, err := client.Interactions.Create(ctx, operations.CreateInteractionRequest{
+          Body: operations.NewCreateInteractionRequestBody(interactions.CreateModelInteraction{
+              Model: interactions.Model("gemini-4-hydrogen"),
+              Input: interactions.NewInteractionsInput("How does AI work?"),
+              GenerationConfig: &interactions.GenerationConfig{
+                  ThinkingLevel: interactions.ThinkingLevelHigh.ToPointer(),
+              },
+          }),
+      })
+      if err != nil {
+          log.Fatal(err)
+      }
+  
+      if res.Interaction.OutputText != nil {
+          fmt.Println(*res.Interaction.OutputText)
+      }
+  }
+  ```
+
+  {% /tab %}
+
+  {% tab label="REST" %}
+  ```shell
+  curl -X POST "https://generativelanguage.googleapis.com/v1beta/interactions" \
+    -H "x-goog-api-key: $GEMINI_API_KEY" \
+    -H 'Content-Type: application/json' \
+    -H "Api-Revision: 2026-05-20" \
+    -d '{
+      "model": "gemini-4-hydrogen",
+      "input": "How does AI work?",
+      "generation_config": {
+        "thinking_level": "high"
+      }
+    }'
+  ```
+
+  {% /tab %}
+
+  {% tab label="CLI" %}
+  ```bash
+  gemini-api generate "How does AI work?" \
+    -m gemini-4-hydrogen \
+    --body '{"generation_config": {"thinking_level": "high"}}'
+  ```
+
+  {% /tab %}
+
+{% /tabs %}
+
+## System instructions and other configurations  {% id="system-instructions" %}
+
+You can guide the behavior of Gemini models with system instructions. Pass
+a `system_instruction` parameter to configure the model's behavior.
+
+{% tabs %}
+  {% tab label="Python" %}
+  ```python
+  from google import genai
+  
+  client = genai.Client()
+  
+  interaction = client.interactions.create(
+      model="gemini-4-hydrogen",
+      system_instruction="You are a cat. Your name is Neko.",
+      input="Hello there"
+  )
+  
+  print(interaction.output_text)
+  ```
+
+  {% /tab %}
+
+  {% tab label="JavaScript" %}
+  ```javascript
+  import { GoogleGenAI } from "@google/genai";
+  
+  const ai = new GoogleGenAI({});
+  
+  async function main() {
+    const interaction = await ai.interactions.create({
+      model: "gemini-4-hydrogen",
+      input: "Hello there",
+      system_instruction: "You are a cat. Your name is Neko.",
+    });
+    console.log(interaction.output_text);
+  }
+  
+  await main();
+  ```
+
+  {% /tab %}
+
+  {% tab label="Java" %}
+  ```java
+  import com.google.genai.Client;
+  import com.google.genai.gaos.models.interactions.CreateModelInteraction;
+  import com.google.genai.gaos.models.interactions.Interaction;
+  import com.google.genai.gaos.models.interactions.InteractionsInput;
+  import com.google.genai.gaos.models.interactions.Model;
+  import com.google.genai.gaos.models.operations.CreateInteractionRequestBody;
+  
+  Client client = new Client();
+  
+  CreateModelInteraction params =
+      CreateModelInteraction.builder()
+          .model(Model.of("gemini-4-hydrogen"))
+          .systemInstruction("You are a cat. Your name is Neko.")
+          .input(InteractionsInput.of("Hello there"))
+          .build();
+  
+  Interaction interaction =
+      client.interactions.create(CreateInteractionRequestBody.of(params)).interaction().get();
+  
+  System.out.println(interaction.outputText().orElse(""));
+  ```
+
+  {% /tab %}
+
+  {% tab label="Go" %}
+  ```go
+  package main
+  
+  import (
+      "context"
+      "fmt"
+      "log"
+  
+      "google.golang.org/genai"
+      "google.golang.org/genai/interactions/models/interactions"
+      "google.golang.org/genai/interactions/models/operations"
+  )
+  
+  func main() {
+      ctx := context.Background()
+      client, err := genai.NewClient(ctx, nil)
+      if err != nil {
+          log.Fatal(err)
+      }
+  
+      res, err := client.Interactions.Create(ctx, operations.CreateInteractionRequest{
+          Body: operations.NewCreateInteractionRequestBody(interactions.CreateModelInteraction{
+              Model:             interactions.Model("gemini-4-hydrogen"),
+              Input:             interactions.NewInteractionsInput("Hello there"),
+              SystemInstruction: genai.Ptr("You are a cat. Your name is Neko."),
+          }),
+      })
+      if err != nil {
+          log.Fatal(err)
+      }
+  
+      if res.Interaction.OutputText != nil {
+          fmt.Println(*res.Interaction.OutputText)
+      }
+  }
+  ```
+
+  {% /tab %}
+
+  {% tab label="REST" %}
+  ```shell
+  curl -X POST "https://generativelanguage.googleapis.com/v1beta/interactions" \
+    -H "x-goog-api-key: $GEMINI_API_KEY" \
+    -H 'Content-Type: application/json' \
+    -H "Api-Revision: 2026-05-20" \
+    -d '{
+      "model": "gemini-4-hydrogen",
+      "system_instruction": "You are a cat. Your name is Neko.",
+      "input": "Hello there"
+    }'
+  ```
+
+  {% /tab %}
+
+  {% tab label="CLI" %}
+  ```bash
+  gemini-api generate "Hello there" --system "You are a cat. Your name is Neko."
+  ```
+
+  {% /tab %}
+
+{% /tabs %}
+
+{% callout type="note" %}
+  To change instructions later in a conversation, send a `system_input`
+  step instead of a new `system_instruction`. Changing `system_instruction`
+  mid-conversation invalidates the prompt cache. See
+  [Mid-conversation system instructions](/docs/mid-conversation-instructions).
+
+{% /callout %}
+
+You can also override default generation parameters, such as
+`max_output_tokens` or `thinking_level`, using the `generation_config` parameter.
+
+{% callout type="note" %}
+  Gemini 4 and Gemini 3.6+ models ignore custom values for `temperature`, `top_p`, and `top_k` and return deprecation warning headers. Remove these sampling parameters from your requests.
+
+{% /callout %}
+
+{% tabs %}
+  {% tab label="Python" %}
+  ```python
+  from google import genai
+  
+  client = genai.Client()
+  
+  interaction = client.interactions.create(
+      model="gemini-4-hydrogen",
+      input="Explain how AI works",
+      generation_config={
+          "max_output_tokens": 500
+      }
+  )
+  print(interaction.output_text)
+  ```
+
+  {% /tab %}
+
+  {% tab label="JavaScript" %}
+  ```javascript
+  import { GoogleGenAI } from "@google/genai";
+  
+  const ai = new GoogleGenAI({});
+  
+  async function main() {
+    const interaction = await ai.interactions.create({
+      model: "gemini-4-hydrogen",
+      input: "Explain how AI works",
+      generation_config: {
+        max_output_tokens: 500,
+      },
+    });
+    console.log(interaction.output_text);
+  }
+  
+  await main();
+  ```
+
+  {% /tab %}
+
+  {% tab label="Java" %}
+  ```java
+  import com.google.genai.Client;
+  import com.google.genai.gaos.models.interactions.CreateModelInteraction;
+  import com.google.genai.gaos.models.interactions.GenerationConfig;
+  import com.google.genai.gaos.models.interactions.Interaction;
+  import com.google.genai.gaos.models.interactions.InteractionsInput;
+  import com.google.genai.gaos.models.interactions.Model;
+  import com.google.genai.gaos.models.operations.CreateInteractionRequestBody;
+  
+  Client client = new Client();
+  
+  CreateModelInteraction params =
+      CreateModelInteraction.builder()
+          .model(Model.of("gemini-4-hydrogen"))
+          .input(InteractionsInput.of("Explain how AI works"))
+          .generationConfig(GenerationConfig.builder().maxOutputTokens(500).build())
+          .build();
+  
+  Interaction interaction =
+      client.interactions.create(CreateInteractionRequestBody.of(params)).interaction().get();
+  
+  System.out.println(interaction.outputText().orElse(""));
+  ```
+
+  {% /tab %}
+
+  {% tab label="Go" %}
+  ```go
+  package main
+  
+  import (
+      "context"
+      "fmt"
+      "log"
+  
+      "google.golang.org/genai"
+      "google.golang.org/genai/interactions/models/interactions"
+      "google.golang.org/genai/interactions/models/operations"
+  )
+  
+  func main() {
+      ctx := context.Background()
+      client, err := genai.NewClient(ctx, nil)
+      if err != nil {
+          log.Fatal(err)
+      }
+  
+      res, err := client.Interactions.Create(ctx, operations.CreateInteractionRequest{
+          Body: operations.NewCreateInteractionRequestBody(interactions.CreateModelInteraction{
+              Model: interactions.Model("gemini-4-hydrogen"),
+              Input: interactions.NewInteractionsInput("Explain the concept of Occam's Razor and provide a simple, everyday example."),
+              GenerationConfig: &interactions.GenerationConfig{
+                  MaxOutputTokens: genai.Ptr(500),
+              },
+          }),
+      })
+      if err != nil {
+          log.Fatal(err)
+      }
+  
+      if res.Interaction.OutputText != nil {
+          fmt.Println(*res.Interaction.OutputText)
+      }
+  }
+  ```
+
+  {% /tab %}
+
+  {% tab label="REST" %}
+  ```shell
+  curl -X POST "https://generativelanguage.googleapis.com/v1beta/interactions" \
+    -H "x-goog-api-key: $GEMINI_API_KEY" \
+    -H 'Content-Type: application/json' \
+    -H "Api-Revision: 2026-05-20" \
+    -d '{
+      "model": "gemini-4-hydrogen",
+      "input": "Explain how AI works",
+      "generation_config": {
+        "max_output_tokens": 1000
+      }
+    }'
+  ```
+
+  {% /tab %}
+
+  {% tab label="CLI" %}
+  ```bash
+  gemini-api generate "Explain how AI works" \
+    --body '{"generation_config": {"max_output_tokens": 500}}'
+  ```
+
+  {% /tab %}
+
+{% /tabs %}
+
+Refer to the [Interactions API reference](/api-reference/interactions-api)
+for a complete list of configurable parameters and their
+descriptions.
+
+## Multimodal inputs  {% id="multimodal-input" %}
+
+The Gemini API supports multimodal inputs, allowing you to combine text with
+media files. The following example demonstrates providing an image:
+
+{% tabs %}
+  {% tab label="Python" %}
+  ```python
+  from google import genai
+  
+  client = genai.Client()
+  
+  uploaded_file = client.files.upload(file="path/to/organ.jpg")
+  
+  interaction = client.interactions.create(
+      model="gemini-4-hydrogen",
+      input=[
+          {"type": "text", "text": "Tell me about this instrument"},
+          {
+              "type": "image",
+              "uri": uploaded_file.uri,
+              "mime_type": uploaded_file.mime_type
+          }
+      ]
+  )
+  print(interaction.output_text)
+  ```
+
+  {% /tab %}
+
+  {% tab label="JavaScript" %}
+  ```javascript
+  import { GoogleGenAI } from "@google/genai";
+  
+  const ai = new GoogleGenAI({});
+  
+  async function main() {
+    const uploadedFile = await ai.files.upload({
+      file: "path/to/organ.jpg",
+      config: { mimeType: "image/jpeg" }
+    });
+  
+    const interaction = await ai.interactions.create({
+      model: "gemini-4-hydrogen",
+      input: [
+        {type: "text", text: "Tell me about this instrument"},
+        {
+          type: "image",
+          uri: uploadedFile.uri,
+          mime_type: uploadedFile.mimeType
+        }
+      ],
+    });
+    console.log(interaction.output_text);
+  }
+  
+  await main();
+  ```
+
+  {% /tab %}
+
+  {% tab label="Java" %}
+  ```java
+  import com.google.genai.Client;
+  import com.google.genai.gaos.models.interactions.CreateModelInteraction;
+  import com.google.genai.gaos.models.interactions.ImageContent;
+  import com.google.genai.gaos.models.interactions.ImageContentMimeType;
+  import com.google.genai.gaos.models.interactions.Interaction;
+  import com.google.genai.gaos.models.interactions.InteractionsInput;
+  import com.google.genai.gaos.models.interactions.Model;
+  import com.google.genai.gaos.models.interactions.TextContent;
+  import com.google.genai.gaos.models.operations.CreateInteractionRequestBody;
+  import com.google.genai.types.File;
+  import com.google.genai.types.UploadFileConfig;
+  import java.util.Arrays;
+  
+  Client client = new Client();
+  
+  File uploadedFile =
+      client.files.upload(
+          new java.io.File("path/to/organ.jpg"),
+          UploadFileConfig.builder().mimeType("image/jpeg").build());
+  
+  CreateModelInteraction params =
+      CreateModelInteraction.builder()
+          .model(Model.of("gemini-4-hydrogen"))
+          .input(
+              InteractionsInput.ofContent(
+                  Arrays.asList(
+                      TextContent.builder().text("Tell me about this instrument").build(),
+                      ImageContent.builder()
+                          .uri(uploadedFile.uri().orElse(""))
+                          .mimeType(
+                              ImageContentMimeType.of(uploadedFile.mimeType().orElse("image/jpeg")))
+                          .build())))
+          .build();
+  
+  Interaction interaction =
+      client.interactions.create(CreateInteractionRequestBody.of(params)).interaction().get();
+  
+  System.out.println(interaction.outputText().orElse(""));
+  ```
+
+  {% /tab %}
+
+  {% tab label="Go" %}
+  ```go
+  package main
+  
+  import (
+      "context"
+      "encoding/base64"
+      "fmt"
+      "log"
+      "os"
+  
+      "google.golang.org/genai"
+      "google.golang.org/genai/interactions/models/interactions"
+      "google.golang.org/genai/interactions/models/operations"
+  )
+  
+  func main() {
+      ctx := context.Background()
+      client, err := genai.NewClient(ctx, nil)
+      if err != nil {
+          log.Fatal(err)
+      }
+  
+      imageBytes, err := os.ReadFile("/path/to/organ.jpg")
+      if err != nil {
+          log.Fatal(err)
+      }
+      base64Image := base64.StdEncoding.EncodeToString(imageBytes)
+  
+      res, err := client.Interactions.Create(ctx, operations.CreateInteractionRequest{
+          Body: operations.NewCreateInteractionRequestBody(interactions.CreateModelInteraction{
+              Model: interactions.Model("gemini-4-hydrogen"),
+              Input: interactions.NewInteractionsInput([]interactions.Content{
+                  interactions.NewContent(interactions.TextContent{
+                      Text: "Tell me about this instrument",
+                  }),
+                  interactions.NewContent(interactions.ImageContent{
+                      Data:     genai.Ptr(base64Image),
+                      MimeType: interactions.ImageContentMimeTypeImageJpeg.ToPointer(),
+                  }),
+              }),
+          }),
+      })
+      if err != nil {
+          log.Fatal(err)
+      }
+  
+      if res.Interaction.OutputText != nil {
+          fmt.Println(*res.Interaction.OutputText)
+      }
+  }
+  ```
+
+  {% /tab %}
+
+  {% tab label="REST" %}
+  ```shell
+  # First upload the file using the Files API, then use the URI:
+  curl -X POST "https://generativelanguage.googleapis.com/v1beta/interactions" \
+    -H "x-goog-api-key: $GEMINI_API_KEY" \
+    -H 'Content-Type: application/json' \
+    -H "Api-Revision: 2026-05-20" \
+    -d '{
+      "model": "gemini-4-hydrogen",
+      "input": [
+        {"type": "text", "text": "Tell me about this instrument"},
+        {
+          "type": "image",
+          "uri": "YOUR_FILE_URI",
+          "mime_type": "image/jpeg"
+        }
+      ]
+    }'
+  ```
+
+  {% /tab %}
+
+  {% tab label="CLI" %}
+  ```bash
+  gemini-api generate "Tell me about this instrument" -i path/to/organ.jpg
+  ```
+
+  {% /tab %}
+
+{% /tabs %}
+
+For alternative methods of providing images and more advanced image processing,
+see our [image understanding guide](/docs/image-understanding).
+The API also supports [document](/docs/document-processing), [video](/docs/video-understanding), and
+[audio](/docs/audio) inputs and understanding.
+
+## Streaming responses  {% id="streaming-responses" %}
+
+By default, the model returns a response only after the entire generation
+process is complete.
+
+For more fluid interactions, use streaming to handle response chunks
+as they're generated. For a comprehensive guide covering event types,
+streaming with tools, thinking, agents, and image generation, see the
+dedicated [Streaming interactions](/docs/streaming)
+guide.
+
+{% tabs %}
+  {% tab label="Python" %}
+  ```python
+  from google import genai
+  
+  client = genai.Client()
+  
+  stream = client.interactions.create(
+      model="gemini-4-hydrogen",
+      input="Explain how AI works",
+      stream=True
+  )
+  for event in stream:
+      if event.event_type == "step.delta":
+          if event.delta.type == "text":
+              print(event.delta.text, end="")
+  ```
+
+  {% /tab %}
+
+  {% tab label="JavaScript" %}
+  ```javascript
+  import { GoogleGenAI } from "@google/genai";
+  
+  const ai = new GoogleGenAI({});
+  
+  async function main() {
+    const stream = await ai.interactions.create({
+      model: "gemini-4-hydrogen",
+      input: "Explain how AI works",
+      stream: true,
+    });
+  
+    for await (const event of stream) {
+      if (event.event_type === "step.delta") {
+        if (event.delta.type === "text") {
+          process.stdout.write(event.delta.text);
+        }
+      }
+    }
+  }
+  
+  await main();
+  ```
+
+  {% /tab %}
+
+  {% tab label="Java" %}
+  ```java
+  import com.google.genai.Client;
+  import com.google.genai.gaos.models.interactions.CreateModelInteraction;
+  import com.google.genai.gaos.models.interactions.InteractionSSEEvent;
+  import com.google.genai.gaos.models.interactions.InteractionSSEStreamEvent;
+  import com.google.genai.gaos.models.interactions.InteractionsInput;
+  import com.google.genai.gaos.models.interactions.Model;
+  import com.google.genai.gaos.models.interactions.StepDelta;
+  import com.google.genai.gaos.models.interactions.StepDeltaData;
+  import com.google.genai.gaos.models.interactions.TextDelta;
+  import com.google.genai.gaos.models.operations.CreateInteractionRequestBody;
+  import com.google.genai.gaos.models.operations.CreateInteractionResponse;
+  import com.google.genai.gaos.utils.EventStream;
+  
+  Client client = new Client();
+  
+  CreateModelInteraction params =
+      CreateModelInteraction.builder()
+          .model(Model.of("gemini-4-hydrogen"))
+          .input(InteractionsInput.of("Explain how AI works"))
+          .stream(true)
+          .build();
+  
+  CreateInteractionResponse response =
+      client.interactions.create(CreateInteractionRequestBody.of(params));
+  
+  try (EventStream<InteractionSSEStreamEvent> stream = response.events()) {
+    for (InteractionSSEStreamEvent streamEvent : stream) {
+      InteractionSSEEvent event = streamEvent.data().orElse(null);
+      if (event instanceof StepDelta stepDelta) {
+        StepDeltaData delta = stepDelta.delta().orElse(null);
+        if (delta instanceof TextDelta textDelta) {
+          System.out.print(textDelta.text().orElse(""));
+        }
+      }
+    }
+  }
+  ```
+
+  {% /tab %}
+
+  {% tab label="Go" %}
+  ```go
+  package main
+  
+  import (
+      "context"
+      "fmt"
+      "log"
+  
+      "google.golang.org/genai"
+      "google.golang.org/genai/interactions/models/interactions"
+      "google.golang.org/genai/interactions/models/operations"
+  )
+  
+  func main() {
+      ctx := context.Background()
+      client, err := genai.NewClient(ctx, nil)
+      if err != nil {
+          log.Fatal(err)
+      }
+  
+      res, err := client.Interactions.Create(ctx, operations.CreateInteractionRequest{
+          Body: operations.NewCreateInteractionRequestBody(interactions.CreateModelInteraction{
+              Model:  interactions.Model("gemini-4-hydrogen"),
+              Input:  interactions.NewInteractionsInput("Explain how AI works"),
+              Stream: genai.Ptr(true),
+          }),
+      })
+      if err != nil {
+          log.Fatal(err)
+      }
+      stream := res.InteractionSSEStreamEvent
+      defer stream.Close()
+  
+      for stream.Next() {
+          event := stream.Value()
+          if stepDelta := event.GetDataStepDelta(); stepDelta != nil {
+              if textDelta := stepDelta.GetDeltaText(); textDelta != nil {
+                  fmt.Print(textDelta.GetText())
+              }
+          }
+      }
+      if err := stream.Err(); err != nil {
+          log.Fatal(err)
+      }
+  }
+  ```
+
+  {% /tab %}
+
+  {% tab label="REST" %}
+  ```shell
+  curl -X POST "https://generativelanguage.googleapis.com/v1beta/interactions?alt=sse" \
+    -H "x-goog-api-key: $GEMINI_API_KEY" \
+    -H 'Content-Type: application/json' \
+    -H "Api-Revision: 2026-05-20" \
+    --no-buffer \
+    -d '{
+      "model": "gemini-4-hydrogen",
+      "input": "Explain how AI works",
+      "stream": true
+    }'
+  ```
+
+  {% /tab %}
+
+  {% tab label="CLI" %}
+  ```bash
+  # generate streams text deltas to stdout by default (--stream=false returns one complete response; -o json emits raw SSE events).
+  gemini-api generate "Explain how AI works"
+  ```
+
+  {% /tab %}
+
+{% /tabs %}
+
+## Multi-turn conversations  {% id="multi-turn-conversations" %}
+
+The Interactions API supports multi-turn conversations by chaining interactions
+together using `previous_interaction_id`. Each turn is a separate interaction,
+and the API automatically manages conversation history.
+
+{% callout type="note" %}
+  Unlike other APIs where you might manage conversation history manually,
+  the Interactions API handles conversation state server-side. You
+  pass the `id` from the previous interaction to continue the conversation.
+
+{% /callout %}
+
+{% tabs %}
+  {% tab label="Python" %}
+  ```python
+  from google import genai
+  
+  client = genai.Client()
+  
+  interaction1 = client.interactions.create(
+      model="gemini-4-hydrogen",
+      input="I have 2 dogs in my house.",
+  )
+  print(interaction1.output_text)
+  
+  interaction2 = client.interactions.create(
+      model="gemini-4-hydrogen",
+      input="How many paws are in my house?",
+      previous_interaction_id=interaction1.id,
+  )
+  print(interaction2.output_text)
+  ```
+
+  {% /tab %}
+
+  {% tab label="JavaScript" %}
+  ```javascript
+  import { GoogleGenAI } from "@google/genai";
+  
+  const ai = new GoogleGenAI({});
+  
+  async function main() {
+    const interaction1 = await ai.interactions.create({
+      model: "gemini-4-hydrogen",
+      input: "I have 2 dogs in my house.",
+    });
+    console.log("Response 1:", interaction1.output_text);
+  
+    const interaction2 = await ai.interactions.create({
+      model: "gemini-4-hydrogen",
+      input: "How many paws are in my house?",
+      previous_interaction_id: interaction1.id,
+    });
+    console.log("Response 2:", interaction2.output_text);
+  }
+  
+  await main();
+  ```
+
+  {% /tab %}
+
+  {% tab label="Java" %}
+  ```java
+  import com.google.genai.Client;
+  import com.google.genai.gaos.models.interactions.CreateModelInteraction;
+  import com.google.genai.gaos.models.interactions.Interaction;
+  import com.google.genai.gaos.models.interactions.InteractionsInput;
+  import com.google.genai.gaos.models.interactions.Model;
+  import com.google.genai.gaos.models.operations.CreateInteractionRequestBody;
+  
+  Client client = new Client();
+  
+  CreateModelInteraction params1 =
+      CreateModelInteraction.builder()
+          .model(Model.of("gemini-4-hydrogen"))
+          .input(InteractionsInput.of("I have 2 dogs in my house."))
+          .build();
+  
+  Interaction interaction1 =
+      client.interactions.create(CreateInteractionRequestBody.of(params1)).interaction().get();
+  System.out.println("Response 1: " + interaction1.outputText().orElse(""));
+  
+  CreateModelInteraction params2 =
+      CreateModelInteraction.builder()
+          .model(Model.of("gemini-4-hydrogen"))
+          .input(InteractionsInput.of("How many paws are in my house?"))
+          .previousInteractionId(interaction1.id().orElse(""))
+          .build();
+  
+  Interaction interaction2 =
+      client.interactions.create(CreateInteractionRequestBody.of(params2)).interaction().get();
+  System.out.println("Response 2: " + interaction2.outputText().orElse(""));
+  ```
+
+  {% /tab %}
+
+  {% tab label="Go" %}
+  ```go
+  package main
+  
+  import (
+      "context"
+      "fmt"
+      "log"
+  
+      "google.golang.org/genai"
+      "google.golang.org/genai/interactions/models/interactions"
+      "google.golang.org/genai/interactions/models/operations"
+  )
+  
+  func main() {
+      ctx := context.Background()
+      client, err := genai.NewClient(ctx, nil)
+      if err != nil {
+          log.Fatal(err)
+      }
+  
+      // First turn
+      turn1, err := client.Interactions.Create(ctx, operations.CreateInteractionRequest{
+          Body: operations.NewCreateInteractionRequestBody(interactions.CreateModelInteraction{
+              Model: interactions.Model("gemini-4-hydrogen"),
+              Input: interactions.NewInteractionsInput("Hello, I have 2 dogs in my house."),
+          }),
+      })
+      if err != nil {
+          log.Fatal(err)
+      }
+      if turn1.Interaction.OutputText != nil {
+          fmt.Printf("Model: %s\n", *turn1.Interaction.OutputText)
+      }
+  
+      // Second turn (chained using PreviousInteractionID)
+      turn2, err := client.Interactions.Create(ctx, operations.CreateInteractionRequest{
+          Body: operations.NewCreateInteractionRequestBody(interactions.CreateModelInteraction{
+              Model:                 interactions.Model("gemini-4-hydrogen"),
+              PreviousInteractionID: turn1.Interaction.ID,
+              Input:                 interactions.NewInteractionsInput("How many paws are in my house?"),
+          }),
+      })
+      if err != nil {
+          log.Fatal(err)
+      }
+      if turn2.Interaction.OutputText != nil {
+          fmt.Printf("Model: %s\n", *turn2.Interaction.OutputText)
+      }
+  }
+  ```
+
+  {% /tab %}
+
+  {% tab label="REST" %}
+  ```shell
+  RESPONSE1=$(curl -s -X POST "https://generativelanguage.googleapis.com/v1beta/interactions" \
+    -H "x-goog-api-key: $GEMINI_API_KEY" \
+    -H 'Content-Type: application/json' \
+    -H "Api-Revision: 2026-05-20" \
+    -d '{
+      "model": "gemini-4-hydrogen",
+      "input": "I have 2 dogs in my house."
+    }')
+  
+  INTERACTION_ID=$(echo "$RESPONSE1" | jq -r '.id')
+  
+  curl -X POST "https://generativelanguage.googleapis.com/v1beta/interactions" \
+    -H "x-goog-api-key: $GEMINI_API_KEY" \
+    -H 'Content-Type: application/json' \
+    -H "Api-Revision: 2026-05-20" \
+    -d '{
+      "model": "gemini-4-hydrogen",
+      "input": "I have two dogs in my house. How many paws are in my house?",
+      "previous_interaction_id": "'$INTERACTION_ID'"
+    }'
+  ```
+
+  {% /tab %}
+
+  {% tab label="CLI" %}
+  ```bash
+  ID=$(gemini-api generate "I have 2 dogs in my house." --stream=false --jq '.id')
+  gemini-api generate "How many paws are in my house?" --previous-interaction-id "$ID"
+  ```
+
+  {% /tab %}
+
+{% /tabs %}
+
+Streaming can also be used for multi-turn conversations by combining
+`previous_interaction_id` with the streaming methods.
+
+{% tabs %}
+  {% tab label="Python" %}
+  ```python
+  from google import genai
+  
+  client = genai.Client()
+  
+  interaction1 = client.interactions.create(
+      model="gemini-4-hydrogen",
+      input="I have 2 dogs in my house.",
+  )
+  print(interaction1.output_text)
+  
+  stream = client.interactions.create(
+      model="gemini-4-hydrogen",
+      input="How many paws are in my house?",
+      previous_interaction_id=interaction1.id,
+      stream=True
+  )
+  for event in stream:
+      if event.event_type == "step.delta":
+          if event.delta.type == "text":
+              print(event.delta.text, end="")
+  ```
+
+  {% /tab %}
+
+  {% tab label="JavaScript" %}
+  ```javascript
+  import { GoogleGenAI } from "@google/genai";
+  
+  const ai = new GoogleGenAI({});
+  
+  async function main() {
+    const interaction1 = await ai.interactions.create({
+      model: "gemini-4-hydrogen",
+      input: "I have 2 dogs in my house.",
+    });
+    console.log("Response 1:", interaction1.output_text);
+  
+    const stream = await ai.interactions.create({
+      model: "gemini-4-hydrogen",
+      input: "How many paws are in my house?",
+      previous_interaction_id: interaction1.id,
+      stream: true,
+    });
+    for await (const event of stream) {
+      if (event.event_type === "step.delta") {
+        if (event.delta.type === "text") {
+          process.stdout.write(event.delta.text);
+        }
+      }
+    }
+  }
+  
+  await main();
+  ```
+
+  {% /tab %}
+
+  {% tab label="Java" %}
+  ```java
+  import com.google.genai.Client;
+  import com.google.genai.gaos.models.interactions.CreateModelInteraction;
+  import com.google.genai.gaos.models.interactions.Interaction;
+  import com.google.genai.gaos.models.interactions.InteractionSSEEvent;
+  import com.google.genai.gaos.models.interactions.InteractionSSEStreamEvent;
+  import com.google.genai.gaos.models.interactions.InteractionsInput;
+  import com.google.genai.gaos.models.interactions.Model;
+  import com.google.genai.gaos.models.interactions.StepDelta;
+  import com.google.genai.gaos.models.interactions.StepDeltaData;
+  import com.google.genai.gaos.models.interactions.TextDelta;
+  import com.google.genai.gaos.models.operations.CreateInteractionRequestBody;
+  import com.google.genai.gaos.models.operations.CreateInteractionResponse;
+  import com.google.genai.gaos.utils.EventStream;
+  
+  Client client = new Client();
+  
+  CreateModelInteraction params1 =
+      CreateModelInteraction.builder()
+          .model(Model.of("gemini-4-hydrogen"))
+          .input(InteractionsInput.of("I have 2 dogs in my house."))
+          .build();
+  
+  Interaction interaction1 =
+      client.interactions.create(CreateInteractionRequestBody.of(params1)).interaction().get();
+  System.out.println("Response 1: " + interaction1.outputText().orElse(""));
+  
+  CreateModelInteraction params2 =
+      CreateModelInteraction.builder()
+          .model(Model.of("gemini-4-hydrogen"))
+          .input(InteractionsInput.of("How many paws are in my house?"))
+          .previousInteractionId(interaction1.id().orElse(""))
+          .stream(true)
+          .build();
+  
+  CreateInteractionResponse response2 =
+      client.interactions.create(CreateInteractionRequestBody.of(params2));
+  
+  try (EventStream<InteractionSSEStreamEvent> stream = response2.events()) {
+    for (InteractionSSEStreamEvent streamEvent : stream) {
+      InteractionSSEEvent event = streamEvent.data().orElse(null);
+      if (event instanceof StepDelta stepDelta) {
+        StepDeltaData delta = stepDelta.delta().orElse(null);
+        if (delta instanceof TextDelta textDelta) {
+          System.out.print(textDelta.text().orElse(""));
+        }
+      }
+    }
+  }
+  ```
+
+  {% /tab %}
+
+  {% tab label="Go" %}
+  ```go
+  package main
+  
+  import (
+      "context"
+      "fmt"
+      "log"
+  
+      "google.golang.org/genai"
+      "google.golang.org/genai/interactions/models/interactions"
+      "google.golang.org/genai/interactions/models/operations"
+  )
+  
+  func main() {
+      ctx := context.Background()
+      client, err := genai.NewClient(ctx, nil)
+      if err != nil {
+          log.Fatal(err)
+      }
+  
+      turn1, err := client.Interactions.Create(ctx, operations.CreateInteractionRequest{
+          Body: operations.NewCreateInteractionRequestBody(interactions.CreateModelInteraction{
+              Model: interactions.Model("gemini-4-hydrogen"),
+              Input: interactions.NewInteractionsInput("Hello, I have 2 dogs in my house."),
+          }),
+      })
+      if err != nil {
+          log.Fatal(err)
+      }
+  
+      res2, err := client.Interactions.Create(ctx, operations.CreateInteractionRequest{
+          Body: operations.NewCreateInteractionRequestBody(interactions.CreateModelInteraction{
+              Model:                 interactions.Model("gemini-4-hydrogen"),
+              PreviousInteractionID: turn1.Interaction.ID,
+              Input:                 interactions.NewInteractionsInput("How many paws are in my house?"),
+              Stream:                genai.Ptr(true),
+          }),
+      })
+      if err != nil {
+          log.Fatal(err)
+      }
+      stream := res2.InteractionSSEStreamEvent
+      defer stream.Close()
+  
+      for stream.Next() {
+          event := stream.Value()
+          if stepDelta := event.GetDataStepDelta(); stepDelta != nil {
+              if textDelta := stepDelta.GetDeltaText(); textDelta != nil {
+                  fmt.Print(textDelta.GetText())
+              }
+          }
+      }
+      if err := stream.Err(); err != nil {
+          log.Fatal(err)
+      }
+  }
+  ```
+
+  {% /tab %}
+
+  {% tab label="REST" %}
+  ```shell
+  RESPONSE1=$(curl -s -X POST "https://generativelanguage.googleapis.com/v1beta/interactions" \
+    -H "x-goog-api-key: $GEMINI_API_KEY" \
+    -H 'Content-Type: application/json' \
+    -H "Api-Revision: 2026-05-20" \
+    -d '{
+      "model": "gemini-4-hydrogen",
+      "input": "I have 2 dogs in my house."
+    }')
+  INTERACTION_ID=$(echo "$RESPONSE1" | jq -r '.id')
+  
+  curl -X POST "https://generativelanguage.googleapis.com/v1beta/interactions?alt=sse" \
+    -H "x-goog-api-key: $GEMINI_API_KEY" \
+    -H 'Content-Type: application/json' \
+    -H "Api-Revision: 2026-05-20" \
+    --no-buffer \
+    -d '{
+      "model": "gemini-4-hydrogen",
+      "input": "How many paws are in my house?",
+      "previous_interaction_id": "'$INTERACTION_ID'",
+      "stream": true
+    }'
+  ```
+
+  {% /tab %}
+
+{% /tabs %}
+
+## Stateless conversations  {% id="stateless-conversations" %}
+
+By default, the Interactions API manages conversation state server-side when you
+use `previous_interaction_id`. However, you can also operate in stateless mode
+by managing the conversation history yourself on the client side.
+
+To use stateless mode:
+
+1. Set `store=false` in your request to opt out of server-side storage.
+2. Maintain the conversation history as an array of **steps** on the client side.
+3. In subsequent requests, pass the accumulated steps in the `input` field, and append your new turn as a `user_input` step.
+
+{% callout type="note" %}
+  If the model uses "thinking" or tools, you **must** preserve and resend
+  all model-generated steps (such as `thought` and `function_call` steps) exactly
+  as received, as they contain signatures required to continue the conversation.
+
+{% /callout %}
+
+{% tabs %}
+  {% tab label="Python" %}
+  ```python
+  from google import genai
+  
+  client = genai.Client()
+  
+  history = [
+      {
+          "type": "user_input",
+          "content": [{"type": "text", "text": "I have 2 dogs in my house."}]
+      }
+  ]
+  
+  interaction1 = client.interactions.create(
+      model="gemini-4-hydrogen",
+      store=False,
+      input=history
+  )
+  print("Response 1:", interaction1.steps[-1].content[0].text)
+  
+  for step in interaction1.steps:
+      history.append(step.model_dump())
+  
+  history.append({
+      "type": "user_input",
+      "content": [{"type": "text", "text": "How many paws are in my house?"}]
+  })
+  
+  interaction2 = client.interactions.create(
+      model="gemini-4-hydrogen",
+      store=False,
+      input=history
+  )
+  print("Response 2:", interaction2.steps[-1].content[0].text)
+  ```
+
+  {% /tab %}
+
+  {% tab label="JavaScript" %}
+  ```javascript
+  import { GoogleGenAI } from "@google/genai";
+  
+  const ai = new GoogleGenAI({});
+  
+  async function main() {
+    const history = [
+      {
+        type: "user_input",
+        content: [{ type: "text", text: "I have 2 dogs in my house." }]
+      }
+    ];
+  
+    const interaction1 = await ai.interactions.create({
+      model: "gemini-4-hydrogen",
+      store: false,
+      input: history
+    });
+    console.log("Response 1:", interaction1.steps.at(-1).content[0].text);
+  
+    history.push(...interaction1.steps);
+  
+    history.push({
+      type: "user_input",
+      content: [{ type: "text", text: "How many paws are in my house?" }]
+    });
+  
+    const interaction2 = await ai.interactions.create({
+      model: "gemini-4-hydrogen",
+      store: false,
+      input: history
+    });
+    console.log("Response 2:", interaction2.steps.at(-1).content[0].text);
+  }
+  
+  await main();
+  ```
+
+  {% /tab %}
+
+  {% tab label="Java" %}
+  ```java
+  import com.google.genai.Client;
+  import com.google.genai.gaos.models.interactions.CreateModelInteraction;
+  import com.google.genai.gaos.models.interactions.Interaction;
+  import com.google.genai.gaos.models.interactions.InteractionsInput;
+  import com.google.genai.gaos.models.interactions.Model;
+  import com.google.genai.gaos.models.interactions.Step;
+  import com.google.genai.gaos.models.interactions.TextContent;
+  import com.google.genai.gaos.models.interactions.UserInputStep;
+  import com.google.genai.gaos.models.operations.CreateInteractionRequestBody;
+  import java.util.ArrayList;
+  import java.util.Arrays;
+  import java.util.List;
+  
+  Client client = new Client();
+  
+  List<Step> history = new ArrayList<>();
+  history.add(
+      UserInputStep.builder()
+          .content(Arrays.asList(TextContent.builder().text("I have 2 dogs in my house.").build()))
+          .build());
+  
+  CreateModelInteraction params1 =
+      CreateModelInteraction.builder()
+          .model(Model.of("gemini-4-hydrogen"))
+          .store(false)
+          .input(InteractionsInput.ofStep(history))
+          .build();
+  
+  Interaction interaction1 =
+      client.interactions.create(CreateInteractionRequestBody.of(params1)).interaction().get();
+  System.out.println("Response 1: " + interaction1.outputText().orElse(""));
+  
+  interaction1.steps().ifPresent(history::addAll);
+  
+  history.add(
+      UserInputStep.builder()
+          .content(Arrays.asList(TextContent.builder().text("How many paws are in my house?").build()))
+          .build());
+  
+  CreateModelInteraction params2 =
+      CreateModelInteraction.builder()
+          .model(Model.of("gemini-4-hydrogen"))
+          .store(false)
+          .input(InteractionsInput.ofStep(history))
+          .build();
+  
+  Interaction interaction2 =
+      client.interactions.create(CreateInteractionRequestBody.of(params2)).interaction().get();
+  System.out.println("Response 2: " + interaction2.outputText().orElse(""));
+  ```
+
+  {% /tab %}
+
+  {% tab label="Go" %}
+  ```go
+  package main
+  
+  import (
+      "context"
+      "fmt"
+      "log"
+  
+      "google.golang.org/genai"
+      "google.golang.org/genai/interactions/models/interactions"
+      "google.golang.org/genai/interactions/models/operations"
+  )
+  
+  func main() {
+      ctx := context.Background()
+      client, err := genai.NewClient(ctx, nil)
+      if err != nil {
+          log.Fatal(err)
+      }
+  
+      res, err := client.Interactions.Create(ctx, operations.CreateInteractionRequest{
+          Body: operations.NewCreateInteractionRequestBody(interactions.CreateModelInteraction{
+              Model: interactions.Model("gemini-4-hydrogen"),
+              Input: interactions.NewInteractionsInput([]interactions.Step{
+                  interactions.NewStep(interactions.UserInputStep{
+                      Content: []interactions.Content{
+                          interactions.NewContent(interactions.TextContent{
+                              Text: "Hello, I have 2 dogs in my house.",
+                          }),
+                      },
+                  }),
+                  interactions.NewStep(interactions.ModelOutputStep{
+                      Content: []interactions.Content{
+                          interactions.NewContent(interactions.TextContent{
+                              Text: "That's great! Two dogs must keep your house lively.",
+                          }),
+                      },
+                  }),
+                  interactions.NewStep(interactions.UserInputStep{
+                      Content: []interactions.Content{
+                          interactions.NewContent(interactions.TextContent{
+                              Text: "How many paws are in my house?",
+                          }),
+                      },
+                  }),
+              }),
+          }),
+      })
+      if err != nil {
+          log.Fatal(err)
+      }
+  
+      if res.Interaction.OutputText != nil {
+          fmt.Println(*res.Interaction.OutputText)
+      }
+  }
+  ```
+
+  {% /tab %}
+
+  {% tab label="REST" %}
+  ```shell
+  # Turn 1: Send request with store: false
+  RESPONSE1=$(curl -s -X POST "https://generativelanguage.googleapis.com/v1beta/interactions" \
+    -H "x-goog-api-key: $GEMINI_API_KEY" \
+    -H 'Content-Type: application/json' \
+    -H "Api-Revision: 2026-05-20" \
+    -d '{
+      "model": "gemini-4-hydrogen",
+      "store": false,
+      "input": [
+        {
+          "type": "user_input",
+          "content": "I have 2 dogs in my house."
+        }
+      ]
+    }')
+  
+  # Extract the steps from response
+  MODEL_STEPS=$(echo "$RESPONSE1" | jq '.steps')
+  
+  # Reconstruct the full history for Turn 2 by combining:
+  # 1. First user input
+  # 2. Model response steps
+  # 3. Second user input
+  HISTORY=$(jq -n \
+    --argjson first_input '[{"type": "user_input", "content": "I have 2 dogs in my house."}]' \
+    --argjson model_steps "$MODEL_STEPS" \
+    --argjson second_input '[{"type": "user_input", "content": "How many paws are in my house?"}]' \
+    "'"'"'$first_input + $model_steps + $second_input'"'"'")
+  
+  # Turn 2: Send the full history
+  curl -X POST "https://generativelanguage.googleapis.com/v1beta/interactions" \
+    -H "x-goog-api-key: $GEMINI_API_KEY" \
+    -H 'Content-Type: application/json' \
+    -H "Api-Revision: 2026-05-20" \
+    -d "{
+      \"model\": \"gemini-4-hydrogen\",
+      \"store\": false,
+      \"input\": $HISTORY
+    }"
+  ```
+
+  {% /tab %}
+
+{% /tabs %}
+
+## Prompting tips  {% id="prompting-tips" %}
+
+Consult our [prompt engineering guide](/docs/prompting-strategies) for
+suggestions on getting the most out of Gemini.
+
+## What's next  {% id="whats-next" %}
+
+* Try [Gemini in Google AI Studio](https://aistudio.google.com).
+
+* Experiment with
+  [structured outputs](/docs/structured-output) for
+  JSON-like responses.
+
+* Explore Gemini's [image](/docs/image-understanding),
+  [video](/docs/video-understanding),
+  [audio](/docs/audio) and
+  [document](/docs/document-processing) understanding
+  capabilities.
+
+* Learn about multimodal
+  [file prompting strategies](/docs/files#prompt-guide).
+
+
